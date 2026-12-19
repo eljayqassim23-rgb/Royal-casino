@@ -2918,3 +2918,20 @@ window.runHuff=function(M){
  return R};
 }catch(e){console.error('jackpots-fix',e)}})();
 </script>
+
+<script id="no-confetti">
+(()=>{try{
+/* Plus de confettis ni de pluie de pièces (les sons et le flash restent) */
+window.coinRain=function(){};
+window.confetti=function(){};
+/* le canvas plein écran des confettis ne peut plus se créer */
+const gc=HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext=function(){
+ try{if(this.style&&this.style.position==='fixed'&&this.style.zIndex==='70')return null}catch(e){}
+ return gc.apply(this,arguments)};
+/* anciens confettis en éléments HTML */
+const st=document.createElement('style');
+st.textContent='.confetti,.v8c{display:none!important}';
+document.head.appendChild(st);
+}catch(e){console.error('no-confetti',e)}})();
+</script>
