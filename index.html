@@ -2475,7 +2475,7 @@ const TC=[{g:'#cfd6e4',d:'#4a5468',l:'#f4f7ff'},{g:'#ffd36b',d:'#8a5200',l:'#fff
 const HN=['MEGA HAT','SUPER MEGA HAT','SUPER MEGA ULTRA HAT'],SN=['BUZZ SAW','MEGA BUZZ SAW','SUPER MEGA BUZZ SAW'];
 window.__wt=0;window.__N={hat:()=>HN[__wt],saw:()=>SN[__wt]};
 const M=MACH.find(m=>m.kind==='loup');
-if(!M.wheels[2].some(e=>e[0]==='mys'))M.wheels[2].push(['mys',2.04]); /* 2 % */
+if(!M.wheels[2].some(e=>e[0]==='mys'))M.wheels[2].push(['mys',2]); /* 2 % */
 function rp(n,pairs){try{let s=window[n].toString();pairs.forEach(([a,b])=>{s=s.split(a).join(b)});(0,eval)(s)}catch(e){console.warn('rp',n,e)}}
 rp('playHuff',[["Un MÉGA CASQUE pose des maisons !","Un '+__N.hat()+' pose des maisons !"],["Une scie part de sa case et traverse la rangée !","Un BUZZ SAW part de sa case et traverse la rangée !"],["Une scie traverse la rangée !","Un BUZZ SAW traverse la rangée !"],["SCIE DORÉE : aller-retour !","MEGA BUZZ SAW : aller-retour !"],["SCIE DIAMANT : aller, retour, aller !","SUPER MEGA BUZZ SAW : aller, retour, aller !"]]);
 rp('rules',[["MÉGA CASQUE (gros bloc de maisons)","MEGA HAT (gros bloc de maisons ; SUPER MEGA HAT sur la roue dorée, SUPER MEGA ULTRA HAT sur la diamant)"],["SCIE (des scies","BUZZ SAW / MEGA BUZZ SAW / SUPER MEGA BUZZ SAW (des scies"],["TOURS GRATUITS ou JACKPOT","TOURS GRATUITS, ROUE MYSTÈRE ? (2 % sur la roue diamant : mini-roue SCIE / MEGA HAT / MANOIR) ou JACKPOT"]]);
@@ -2599,13 +2599,16 @@ const b1=window.banner;window.banner=t=>b1(String(t).replace(/undefined/gi,'?'))
 <script id="v58">
 (function(){try{
 const M=MACH.find(m=>m.kind==='loup'),pw0=window.pw;
-window.__first=true;window.__mysSub=null;
+/* La roue mystère est réservée au premier bonus diamant de la session. */
+window.__diamondMysteryUsed=false;window.__mysSub=null;
 window.pw=function(list){let r=pw0.apply(this,arguments);
- if(list===M.wheels[0]||list===M.wheels[1])window.__first=false;
- if(list===M.wheels[2]){if(window.__first){r='mys'}window.__first=false;
-  if(r==='mys'){r=pw0([['saw',40],['mega',40],['mansion',20]]);window.__mysSub=r}}
+ if(list===M.wheels[2]&&!window.__diamondMysteryUsed){
+  window.__diamondMysteryUsed=true;
+  r='mys';
+  r=pw0([['saw',40],['mega',40],['mansion',20]]);window.__mysSub=r;
+ }
  return r};
-const o=window.runHuff;window.runHuff=function(){window.__first=true;window.__mysSub=null;const R=o.apply(this,arguments);
+const o=window.runHuff;window.runHuff=function(){window.__mysSub=null;const R=o.apply(this,arguments);
  try{if(window.__mysSub){const w=R.steps.find(s=>s.t==='wheel'&&s.chain);if(w){const c=w.chain[w.chain.length-1];c.res='mys';c.sub=window.__mysSub}}}catch(e){}return R};
 }catch(e){console.error('V58',e)}})();
 </script>
@@ -2705,11 +2708,11 @@ window.runHuff=function(){
   /* état de départ = dernier état avant les tours gratuits */
   const pre=R.steps.filter(s=>s.t!=='spin'&&!(s.t==='hats'&&s.cells.length>=15&&s.cells.every(([r])=>r>=n0))),last=pre[pre.length-1];
   pre.forEach(s=>{if(s.F)for(let r=n0;r<rows;r++)s.F[r]=[0,0,0,0,0]}); /* les 3 rangées du bas démarrent VIDES */
-  if(sub==='saw'){ /* SUPER MEGA ULTRA BUZZ SAW : 5 allers-retours par scie */
+  if(sub==='saw'){ /* SCIE de la roue mystère : 5 allers-retours complets par scie */
    const i0=pre.findIndex(x=>x.t==='saw');
    if(i0>=0){let Fs=null;for(let i=i0-1;i>=0;i--)if(pre[i].F){Fs=cp(pre[i].F);break}
     if(!Fs)Fs=Array.from({length:rows},()=>[0,0,0,0,0]);
-    pre.forEach(x=>{if(x.t!=='saw')return;const [r,c]=x.from,cells=[],vis=j=>{Fs[r][j]=Math.min(4,Fs[r][j]+1);cells.push([r,j])};
+    pre.forEach(x=>{if(x.t!=='saw')return;const [r,c]=x.from,cells=[],vis=j=>{Fs[r][j]=5;cells.push([r,j])};
      for(let j=c;j<5;j++)vis(j);
      for(let i=0;i<4;i++){for(let j=3;j>=0;j--)vis(j);for(let j=1;j<5;j++)vis(j)}
      for(let j=3;j>=0;j--)vis(j);
@@ -2802,3 +2805,56 @@ window.wheelHTML=function(){return String(w0.apply(this,arguments)).replace('>CI
 }catch(e){console.error('V62',e)}})();
 </script>
 
+
+<style id="perf-ultra">
+/* ===== PERF ULTRA : mêmes visuels, beaucoup moins de calculs GPU ===== */
+/* 1. Filtres (drop-shadow / blur / brightness) = ce qui fait le plus laguer : supprimés sur tout ce qui bouge */
+.sy:not([style*="drop-shadow"]),.rc .sy,.rc .spc .sy,.fly svg,.fshw svg,
+.slot-machine,.wheel-wrap,.lever,.lever .knob,#lhand,.mine,.dealerBox .dlr,.w55,.gameicon,
+.brand,.section-title,h1,.bulbs,.rg::before,.reel,.reel.spin,.gamecard,.gamecard:hover,
+.gamecard:hover .icon,.gamecard:hover svg,.rc .strip div.win,.rc .strip div.win .sy{filter:none!important}
+/* 2. Keyframes qui animaient des filtres -> versions légères */
+@keyframes chase{to{background-position:52px 0}}
+@keyframes pulse{to{opacity:.82}}
+@keyframes jpg{50%{opacity:.85}}
+@keyframes dia{50%{opacity:.88}}
+/* 3. Décor de fond : étoiles figées, faisceaux/rayons/overlay plein écran coupés */
+#stars .star{animation:none!important;box-shadow:none!important;opacity:.7}
+.beam{display:none!important}
+.rays{animation:none!important;opacity:.55}
+body:after{display:none!important}
+body{background-attachment:scroll!important}
+/* 4. Animations décoratives infinies inutiles pendant le jeu */
+.goldbtn:after,#spinSlots:after{animation:none!important;display:none!important}
+.reel.spin{animation:none!important}
+.fshw{animation:none!important}
+/* 5. Ombres de cartes/boutons moins larges (même rendu, moins de pixels flous) */
+.panel,.gamecard{box-shadow:0 8px 22px #000a,0 0 0 1px #fff1 inset!important}
+.slot-machine{box-shadow:0 0 0 2px #ffd36b,0 0 12px 1px #ff3cac66,inset 0 0 30px #0008!important}
+/* 6. Compositing : chaque rouleau sur sa propre couche GPU */
+.rc{will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+.rc .strip{will-change:transform;backface-visibility:hidden}
+button,.goldbtn,.navbtn,.chip{touch-action:manipulation}
+@media(max-width:760px){
+ .panel:after,.reels:before,.reels:after{animation:none!important}
+ #ledfloor{box-shadow:none!important}
+ .amb{display:none!important}
+}
+</style>
+<script id="perf-ultra-js">
+(()=>{try{
+// étoiles : on en garde peu
+const st=document.getElementById('stars');
+if(st)[...st.children].slice(14).forEach(e=>e.remove());
+// plus aucune animation WAAPI de type "filter" (coûteuse) : on les retire des keyframes
+const oa=Element.prototype.animate;
+Element.prototype.animate=function(kf,opt){
+ try{if(Array.isArray(kf))kf=kf.map(k=>{if(k&&typeof k==='object'&&'filter' in k){k=Object.assign({},k);delete k.filter}return k})}catch(e){}
+ return oa.call(this,kf,opt)};
+// pause des animations CSS quand l'onglet/l'app est en arrière-plan
+const tg=()=>document.body.classList.toggle('paused',document.hidden);
+document.addEventListener('visibilitychange',tg);
+// nettoyage : retire les éléments volants/confettis dont l'animation est finie
+setInterval(()=>{document.querySelectorAll('body>.confetti,body>.fly').forEach(f=>{try{if(!f.getAnimations().length)f.remove()}catch(e){}})},6000);
+}catch(e){console.error('perf-ultra',e)}})();
+</script>
