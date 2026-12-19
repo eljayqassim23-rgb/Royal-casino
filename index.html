@@ -2912,48 +2912,70 @@ try{
 })();
 </script>
 
-<!-- ROYAL CASINO V66 : profil fluidité prioritaire (effets décoratifs allégés) -->
-<style id="royal-v66-performance">
-/* On garde les animations de jeu (rouleaux, cartes, roulette, leviers et bonus). */
-html.royal-v66-lite *, html.royal-v66-lite *::before, html.royal-v66-lite *::after {
-  box-shadow: none !important;
-  text-shadow: none !important;
-  filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+
+
+<!-- ROYAL CASINO V65 — optimisation console / PS5, sans modification des règles -->
+<style id="royal-ps5-performance">
+/* Profil console : on conserve les éléments de jeu et on coupe surtout les couches décoratives permanentes. */
+html.royal-console-lite #stars,
+html.royal-console-lite .beam,
+html.royal-console-lite #la,
+html.royal-console-lite .rays,
+html.royal-console-lite .amb,
+html.royal-console-lite #ledfloor{display:none!important}
+html.royal-console-lite body:after{display:none!important}
+html.royal-console-lite .bulbs{animation:none!important;filter:none!important;box-shadow:none!important}
+html.royal-console-lite .panel:after,
+html.royal-console-lite .reels:before,
+html.royal-console-lite .reels:after{display:none!important;animation:none!important}
+html.royal-console-lite .panel,
+html.royal-console-lite .gamecard,
+html.royal-console-lite header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.royal-console-lite .panel{box-shadow:0 10px 24px #0009,inset 0 1px #fff2!important}
+html.royal-console-lite .gamecard{box-shadow:0 8px 18px #0008,inset 0 1px #fff2!important}
+html.royal-console-lite .slot-machine{filter:none!important;box-shadow:0 0 0 3px #6b421d,0 12px 28px #000b,inset 0 0 28px #000!important}
+html.royal-console-lite .wheel-wrap,
+html.royal-console-lite .w55,
+html.royal-console-lite .tk,
+html.royal-console-lite .dealerBox .dlr{filter:none!important}
+html.royal-console-lite .blackjack-table{box-shadow:inset 0 0 0 3px #d8b15d,inset 0 0 32px #001c12,0 10px 24px #0009!important}
+html.royal-console-lite .brand,
+html.royal-console-lite h1,
+html.royal-console-lite .section-title,
+html.royal-console-lite .gameicon{filter:none!important}
+html.royal-console-lite h1,
+html.royal-console-lite .bjneon{animation:none!important}
+html.royal-console-lite .bjled,
+html.royal-console-lite .rg:before,
+html.royal-console-lite .v8pulse,
+html.royal-console-lite .fshw{animation:none!important}
+html.royal-console-lite .rg:before{display:none!important}
+html.royal-console-lite .spc .sy{animation:none!important}
+html.royal-console-lite .goldbtn:after{display:none!important;animation:none!important}
+html.royal-console-lite .reel.spin{filter:none!important}
+/* Le mouvement des rouleaux, cartes, roue, leviers et animations de bonus reste actif. */
+@media(prefers-reduced-motion:reduce){
+ html.royal-console-lite .screen{animation:none!important}
 }
-html.royal-v66-lite #stars,
-html.royal-v66-lite .rays,
-html.royal-v66-lite .beam,
-html.royal-v66-lite .starfield,
-html.royal-v66-lite .ambient-light,
-html.royal-v66-lite .ambience { display:none !important; }
-html.royal-v66-lite .wheel-wrap { filter:none !important; }
-html.royal-v66-lite .panel,
-html.royal-v66-lite header,
-html.royal-v66-lite .brand { box-shadow:none !important; text-shadow:none !important; }
-html.royal-v66-lite { scroll-behavior:auto !important; }
 </style>
-<script id="royal-v66-performance-js">
-(function(){
-  'use strict';
-  try {
-    // Profil qualité basse activé pour privilégier la stabilité et la fluidité.
-    document.documentElement.classList.add('royal-v66-lite');
-    window.__ROYAL_PERFORMANCE_MODE = 'fluidite';
-    // Limite les pluies de pièces/confettis sans toucher aux montants ni aux résultats.
-    if (typeof window.coinRain === 'function') {
-      var oldCoinRain = window.coinRain;
-      window.coinRain = function(n){ return oldCoinRain(Math.min(8, Math.max(0, Number(n)||0))); };
-    }
-    if (typeof window.confetti === 'function') {
-      var oldConfetti = window.confetti;
-      window.confetti = function(n){ return oldConfetti(Math.min(8, Math.max(0, Number(n)||0))); };
-    }
-    // Les animations décoratives sont réduites via CSS; les animations de jeu restent actives.
-    console.info('ROYAL CASINO V66 : mode fluidité activé');
-  } catch (e) {
-    console.warn('ROYAL CASINO V66 : optimisation partielle', e);
-  }
+<script id="royal-ps5-performance-init">
+(()=>{
+ 'use strict';
+ const ua=navigator.userAgent||'';
+ const isPlayStation=/PlayStation/i.test(ua);
+ const cores=Number(navigator.hardwareConcurrency)||0;
+ const memory=Number(navigator.deviceMemory)||0;
+ const lowPower=isPlayStation||(cores>0&&cores<=4)||(memory>0&&memory<=4);
+ if(!lowPower)return;
+ document.documentElement.classList.add('royal-console-lite');
+ window.__ROYAL_PERF_PROFILE={tier:'balanced',playStation:isPlayStation,cores:cores||null,memory:memory||null};
+ /* Les pluies de pièces sont décoratives : limiter leur nombre, sans toucher aux gains. */
+ if(typeof window.coinRain==='function'&&!window.__royalCoinRainCapped){
+  const original=window.coinRain;
+  window.coinRain=function(n){return original(Math.min(40,Math.max(0,Number(n)||0)))};
+  window.__royalCoinRainCapped=true;
+ }
+ console.info('ROYAL CASINO : profil graphique équilibré activé',window.__ROYAL_PERF_PROFILE);
 })();
 </script>
+
