@@ -194,7 +194,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
 <label>ou un fichier audio de ton appareil<input id="mfile" type="file" accept="audio/*"></label><div class="mini"><button class="goldbtn" id="mpPlay">⏯ PAUSE / LECTURE</button><button class="goldbtn" id="mpStop">⏹ STOP</button></div><label>VOLUME<input id="mpVol" type="range" min="0" max="100" value="70" style="width:100%"></label><div id="ytBox" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden"></div><div id="mpMsg"></div></div><div class="bulbs"></div>
 <header>
  <div class="brand">ROYAL PALACE<small>LOS ANGELES • CASINO CLUB</small></div>
- <div class="balance" id="balance">✦ 10 000,00 €</div>
+ <div class="balance" id="balance">✦ 100,00 €</div>
 </header><div class="bulbs"></div>
 <section class="hero">
  <div class="eyebrow">WELCOME TO THE NIGHT</div>
@@ -214,7 +214,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
   <p class="sub">L'AMBIANCE DES GRANDS CASINOS, DIRECTEMENT CHEZ TOI</p>
   <div style="text-align:center;padding:8px">
    <div class="label">TON PORTEFEUILLE</div>
-   <div id="homeBalance" style="font-size:34px;color:var(--gold);margin:8px">10 000,00 €</div>
+   <div id="homeBalance" style="font-size:34px;color:var(--gold);margin:8px">100,00 €</div>
    <div class="label">JETONS VIRTUELS • SANS VALEUR RÉELLE</div>
   </div>
   <div class="homegrid">
@@ -251,7 +251,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
     <div class="bet-options" id="outBets" style="margin-top:10px"></div>
     <div class="controls"><button class="goldbtn" id="comboMode">COMBINÉ : NON</button><button class="goldbtn" id="comboOk" disabled>VALIDER LA COMBINAISON</button></div>
     <p class="sub">Combiné : touche 2 numéros voisins (cheval x18), 3 d'une ligne (transversale x12), 4 en carré (x9) ou 6 (sixain x6), puis valide. Avec le 0 : x18, trio x12, quatre premiers x9.</p>
-    <div class="result" id="picks"></div><div class="controls"><span class="label">MISE PAR PARI</span><input id="rouletteBet" type="number" min="0.01" max="100000000" step="0.01" value="100"><button class="goldbtn" id="clearBets">EFFACER</button></div>
+    <div class="result" id="picks"></div><div class="controls"><span class="label">MISE PAR PARI</span><input id="rouletteBet" type="number" min="0.01" max="100000000" step="0.01" value="1"><button class="goldbtn" id="clearBets">EFFACER</button></div>
     <div style="text-align:center"><button class="goldbtn" id="spinWheel">FAIRE TOURNER LA ROULETTE</button></div>
     <div class="result" id="rouletteResult">Choisis ton pari, puis glisse sur la roue pour la lancer.</div>
    </div>
@@ -279,7 +279,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
    <div class="hand-area"><div class="hand-label">JOUEUR</div><div class="cards" id="playerCards"></div><div class="total" id="playerTotal">TOTAL : 0</div></div>
    <div class="side" id="sideBox"></div><div class="result" id="sideStat"></div>
    <div class="result" id="bjResult">Place ta mise pour commencer.</div>
-   <div class="controls"><span class="label">MISE</span><input id="bjBet" type="number" min="0.01" max="100000000" step="0.01" value="100"></div>
+   <div class="controls"><span class="label">MISE</span><input id="bjBet" type="number" min="0.01" max="100000000" step="0.01" value="1"></div>
    <div class="controls"><button class="goldbtn" id="bjDouble" disabled>DOUBLER</button><button class="goldbtn" id="bjSplit" disabled>SPLIT</button><button class="goldbtn" id="bjSur" disabled>ABANDON</button><button class="goldbtn" id="bjInsure" disabled>ASSURANCE</button></div>
    <div class="controls"><button class="goldbtn" id="bjStart">DISTRIBUER</button><button class="goldbtn" id="bjHit" disabled>CARTE</button><button class="goldbtn" id="bjStand" disabled>RESTER</button></div>
   </div>
@@ -292,7 +292,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
 <script>
 const $=id=>document.getElementById(id);
 const __C=x=>x>0?Math.max(1,Math.round(x)):0,__Cc=x=>Math.ceil(x-1e-6),__R=x=>Math.round(x*100)/100,__W=x=>__R(x);
-let balance=10000,busy=false;
+let balance=100,busy=false;
 window.__peakBalance=balance; // Les paliers sont recalculés à chaque lancement et ne sont jamais sauvegardés.
 function fmt(n){return __R(n).toLocaleString('fr-FR',{minimumFractionDigits:Number.isInteger(__R(n))?0:2,maximumFractionDigits:2})+' €'}
 function updateBalance(){balance=__R(balance);window.__peakBalance=Math.max(window.__peakBalance||balance,balance);$('balance').textContent='✦ '+fmt(balance);$('homeBalance').textContent=fmt(balance);if(window.__refreshDenUnlocks)window.__refreshDenUnlocks()}
@@ -1184,16 +1184,16 @@ window.__spin=async(ch,cs,M,g)=>{const rows=cs.filter(e=>e.style.display!=='none
 .bp .lcd{min-width:112px;padding:6px 10px;text-align:center;background:#000;border:2px inset #6a4a1a;border-radius:6px;color:#7dff8a;font:bold 20px 'Courier New',monospace;text-shadow:0 0 8px #3f3}
 .bp .lcd small{display:block;font:10px Arial;color:#d4c3a9;letter-spacing:2px;text-shadow:none}`;document.head.appendChild(st)}
 {const inp=$('slotBet'),old=inp.previousElementSibling,box=inp.parentElement;inp.type='hidden';old.style.display='none';
- const DEN=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,10,100,1000,10000,100000,1000000],CR=[20,30,40,50,100,250,500,1000];const UNLOCK={10:25000,100:100000,1000:500000,10000:2000000,100000:20000000,1000000:100000000};let den=0.1,ci=0;
+ const DEN=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,10,100,1000,10000,100000,1000000],CR=[20,30,40,50,100,250,500,1000];const UNLOCK={0.1:150,0.2:250,0.5:500,1:1000,2:2500,10:25000,100:100000,1000:500000,10000:2000000,100000:20000000,1000000:100000000};let den=0.02,ci=0;
  const p=document.createElement('div');p.className='bp';
  p.innerHTML='<div class="row"><span class="label">DÉNOMINATION</span>'+DEN.map(d=>'<button class="chip" data-d="'+d+'">'+(d>=1?fmt(d):d.toFixed(2).replace('.',',')+' €')+'</button>').join('')+'</div><div class="row"><span class="label">BET</span><button class="pm" id="bm">−</button><div class="lcd" id="bl"><small>CRÉDITS</small>20</div><button class="pm" id="bpl">+</button><button class="chip" id="bmax">BET MAX</button></div><div class="row"><div class="lcd"><small>MISE / LIGNE</small><span id="bpl2"></span></div><div class="lcd"><small>MISE TOTALE</small><span id="bpt"></span></div></div><div id="denProgress" style="text-align:center;color:#d9c7a6;font:11px Arial;letter-spacing:1px"></div>';
  box.after(p);
- const unlocked=d=>!UNLOCK[d]||(window.__peakBalance||10000)>=UNLOCK[d];
+ const unlocked=d=>!UNLOCK[d]||(window.__peakBalance||100)>=UNLOCK[d];
  const refresh=()=>{p.querySelectorAll('[data-d]').forEach(b=>{const d=+b.dataset.d,ok=unlocked(d);b.disabled=!ok;b.style.opacity=ok?'1':'.35';b.title=ok?'Dénomination débloquée':'Débloquée à '+fmt(UNLOCK[d])+' de fortune atteinte';const label=d>=1?fmt(d):d.toFixed(2).replace('.',',')+' €';b.textContent=ok?label:'🔒 '+label});const next=DEN.find(d=>UNLOCK[d]&&!unlocked(d));$('denProgress').textContent=next?'Prochaine dénomination : '+fmt(next)+' à '+fmt(UNLOCK[next])+' atteints':'Toutes les dénominations sont débloquées !'};
  window.__refreshDenUnlocks=refresh;
- const set=()=>{if(!unlocked(den)){den=2}const nl=+$('lineSel').value||1,tot=__R(Math.min(1000000000,den*CR[ci]));inp.value=tot/nl;inp.max='1000000000';p.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===den));$('bl').innerHTML='<small>'+CR[ci]+' CRÉDITS</small>'+fmt(tot);if($('bmin'))$('bmin').textContent=fmt(den*CR[0]);$('bpl2').textContent=fmt(tot/nl);$('bpt').textContent=fmt(tot);refresh();inp.dispatchEvent(new Event('input'))};
+ const set=()=>{if(!unlocked(den)){den=0.02}const nl=+$('lineSel').value||1,tot=__R(Math.min(1000000000,den*CR[ci]));inp.value=tot/nl;inp.max='1000000000';p.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===den));$('bl').innerHTML='<small>'+CR[ci]+' CRÉDITS</small>'+fmt(tot);if($('bmin'))$('bmin').textContent=fmt(den*CR[0]);$('bpl2').textContent=fmt(tot/nl);$('bpt').textContent=fmt(tot);refresh();inp.dispatchEvent(new Event('input'))};
  p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(busy||!unlocked(+b.dataset.d))return;den=+b.dataset.d;set()});
- $('bm').onclick=()=>{if(busy)return;ci=Math.max(0,ci-1);set()};$('bpl').onclick=()=>{if(busy)return;ci=Math.min(CR.length-1,ci+1);set()};$('bmax').onclick=()=>{if(busy)return;den=DEN.filter(unlocked).at(-1)||2;ci=CR.length-1;set()};
+ $('bm').onclick=()=>{if(busy)return;ci=Math.max(0,ci-1);set()};$('bpl').onclick=()=>{if(busy)return;ci=Math.min(CR.length-1,ci+1);set()};$('bmax').onclick=()=>{if(busy)return;den=DEN.filter(unlocked).at(-1)||0.05;ci=CR.length-1;set()};
  $('lineSel').addEventListener('change',set);set()}
 loadMachine(cm);
 </script>
@@ -2934,4 +2934,59 @@ const st=document.createElement('style');
 st.textContent='.confetti,.v8c{display:none!important}';
 document.head.appendChild(st);
 }catch(e){console.error('no-confetti',e)}})();
+</script>
+
+<script id="v63-bank">
+(()=>{try{
+/* V63 — départ à 100 €, achat de bonus verrouillé (50 spins sans bonus), banque (10 prêts max) */
+const START=100,LOAN=100,MAXL=10,LOCK=50,BROKE=.2;
+let loans=0,sinceBonus=0,bonusCount=0,shown=false;
+const st=document.createElement('style');
+st.textContent='.hdrR{display:flex;align-items:center;gap:10px}.bankbtn{border:1px solid #d6ae5b88;border-radius:30px;padding:9px 14px;background:#120f18;color:#f5d994;font:bold 12px Arial;cursor:pointer;white-space:nowrap}.bankbtn b{color:#ff8a8a;margin-left:6px}'
++'#bankModal{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#000c}#bankModal.on{display:grid}'
++'.bk{width:min(92vw,420px);padding:22px;border-radius:12px;background:linear-gradient(145deg,#2a1d33,#100c18);border:2px solid #d8b15d;box-shadow:0 0 40px #000,0 0 24px #e6a83c44;text-align:center;font-family:Arial}'
++'.bk h3{margin:0 0 10px;color:#ffe4a0;letter-spacing:3px;font-family:Georgia,serif}.bk p{color:#d9c7a6;font-size:13px;line-height:1.5;margin:8px 0}'
++'.bkrow{display:flex;justify-content:space-between;padding:8px 12px;margin:6px 0;border-radius:6px;background:#0008;color:#f5d994;font-size:14px}.bk .goldbtn{display:block;width:100%;margin:8px 0}'
++'#buyLock{text-align:center;font:bold 11px Arial;letter-spacing:1px;color:#d9c7a6;margin:6px 0}'
++'@media(max-width:560px){.bankbtn{padding:8px 10px;font-size:11px}.hdrR{gap:6px}}';
+document.head.appendChild(st);
+const bal=$('balance'),w=document.createElement('div');w.className='hdrR';
+bal.parentNode.insertBefore(w,bal);
+const bb=document.createElement('button');bb.className='bankbtn';bb.id='bankBtn';bb.innerHTML='🏦 BANQUE<b id="bkBadge"></b>';
+w.appendChild(bb);w.appendChild(bal);
+const m=document.createElement('div');m.id='bankModal';
+m.innerHTML='<div class="bk"><h3>🏦 BANQUE ROYAL PALACE</h3><p id="bkInfo"></p><div class="bkrow"><span>Prêts en cours</span><b id="bkN"></b></div><div class="bkrow"><span>Dette à rembourser</span><b id="bkD"></b></div>'
++'<button class="goldbtn" id="bkBorrow"></button><button class="goldbtn" id="bkRep1"></button><button class="goldbtn" id="bkRepAll">TOUT RENDRE</button><button class="goldbtn" id="bkNew" style="display:none">NOUVELLE PARTIE ('+START+' €)</button><button class="goldbtn" id="bkClose">FERMER</button></div>';
+document.body.appendChild(m);
+$('bkBorrow').textContent='EMPRUNTER '+fmt(LOAN);$('bkRep1').textContent='RENDRE 1 PRÊT ('+fmt(LOAN)+')';
+const inGame=()=>busy||(typeof bjActive!=='undefined'&&bjActive);
+function refresh(){
+ const d=loans*LOAN,broke=balance<BROKE,over=loans>=MAXL;
+ $('bkN').textContent=loans+' / '+MAXL;$('bkD').textContent=fmt(d);$('bkBadge').textContent=loans?' −'+fmt(d):'';
+ $('bkBorrow').disabled=!(broke&&!over);$('bkRep1').disabled=!(loans>0&&balance>=LOAN);$('bkRepAll').disabled=!(loans>0&&balance>=LOAN);
+ $('bkNew').style.display=(broke&&over)?'':'none';
+ $('bkInfo').textContent=broke?(over?'Tu es à sec et tu as atteint la limite de '+MAXL+' prêts : la banque ne prête plus.':'Tu es à sec. La banque peut te prêter '+fmt(LOAN)+' (à rendre plus tard).'):'On peut emprunter seulement quand le solde est sous '+fmt(BROKE)+'. Maximum '+MAXL+' prêts en même temps.'}
+const open=()=>{refresh();m.classList.add('on')},close=()=>m.classList.remove('on');
+bb.onclick=open;$('bkClose').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('bkBorrow').onclick=()=>{if(inGame())return toast('Termine ta partie en cours.');if(balance>=BROKE||loans>=MAXL)return;balance=__R(balance+LOAN);loans++;updateBalance();refresh();toast('Prêt de '+fmt(LOAN)+' accordé.');close()};
+const repay=n=>{if(inGame())return toast('Termine ta partie en cours.');n=Math.min(n,loans,Math.floor(balance/LOAN));if(n<1)return toast('Solde insuffisant pour rembourser.');balance=__R(balance-n*LOAN);loans-=n;updateBalance();refresh();toast(n+' prêt'+(n>1?'s':'')+' remboursé'+(n>1?'s':''))};
+$('bkRep1').onclick=()=>repay(1);$('bkRepAll').onclick=()=>repay(MAXL);
+$('bkNew').onclick=()=>{if(inGame())return;loans=0;sinceBonus=0;shown=false;window.__peakBalance=START;balance=START;auto=0;updateBalance();const c=document.querySelector('.bp [data-d="0.02"]');if(c)c.click();lockUI();refresh();close();toast('Nouvelle partie : '+fmt(START))};
+/* verrou d'achat de bonus */
+const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));
+function lockUI(){const L=sinceBonus<LOCK;lk.textContent=L?'🔒 ACHAT DE BONUS : '+sinceBonus+' / '+LOCK+' SPINS SANS BONUS':'✅ ACHAT DE BONUS DISPONIBLE';$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
+const wrap=(n,f)=>{const o=window[n];if(typeof o!=='function'){console.warn('v63 manqué',n);return}window[n]=f(o)};
+['playBonus','playHuff','playBass'].forEach(n=>wrap(n,o=>function(){bonusCount++;sinceBonus=0;lockUI();return o.apply(this,arguments)}));
+wrap('banner',o=>function(t){if(/TOURS GRATUITS/.test(String(t))){bonusCount++;sinceBonus=0;lockUI()}return o.apply(this,arguments)});
+wrap('spinNow',o=>async function(){
+ const lb=Number($('slotBet').value),nl=+$('lineSel').value,ok=!busy&&lb>0&&__R(lb*nl)<=balance,b0=bonusCount;
+ try{return await o.apply(this,arguments)}finally{if(ok&&bonusCount===b0){sinceBonus++}lockUI()}});
+wrap('buyBonus',o=>function(){if(!busy&&sinceBonus<LOCK){lockUI();toast('Bonus verrouillé : encore '+(LOCK-sinceBonus)+' spin(s) sans bonus.');return}return o.apply(this,arguments)});
+wrap('loadMachine',o=>function(){const r=o.apply(this,arguments);lockUI();return r});
+lockUI();
+/* surveillance légère : ouvre la banque une fois quand on est à sec */
+setInterval(()=>{if(document.hidden)return;lockUI();if(balance<BROKE){if(!shown&&!inGame()){shown=true;open()}}else shown=false;$('bkBadge').textContent=loans?' −'+fmt(loans*LOAN):''},1200);
+updateBalance();
+}catch(e){console.error('v63-bank',e)}})();
 </script>
