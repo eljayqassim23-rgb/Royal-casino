@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ROYAL PALACE — Casino V61</title>
+<title>ROYAL PALACE — Casino</title>
 <meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood.">
 <style>
 :root{--gold:#f7d27a;--gold2:#b77b26;--red:#c52e43;--bg:#080811;--panel:#171321;--muted:#b9aec0}
@@ -430,11 +430,39 @@ function loadMachine(i){if(busy)return;cm=i;const M=MACH[i];clearLines();showGri
  $('oddsBox').innerHTML=artify('<table class="odds"><tr><th>Symbole</th><th>x3</th><th>x4</th><th>x5</th></tr>'+M.s.map(s=>'<tr><td>'+art(s[0])+'</td>'+s[2].map(p=>'<td>x'+p+'</td>').join('')+'</tr>').join('')+rules(M)+'</table><p class="sub">'+(M.ways?'Gain = valeur x mise totale x nombre de voies. ':'Gain = valeur x mise par ligne. ')+'Retour estimé par simulation : '+(M.rtp*100).toFixed(1).replace('.',',')+' %. Règles inspirées des machines publiées ; symboles, probabilités et jackpots recréés par moi.</p>');upTotal();
  $('buyBox').innerHTML=BUY[M.kind].map((o,k)=>'<button class="goldbtn" data-k="'+k+'" style="font-size:12px;padding:9px 12px">'+o.l+' • x'+o.x+'</button>').join('');
  $('buyBox').querySelectorAll('button').forEach(b=>b.onclick=()=>buyBonus(M,BUY[M.kind][+b.dataset.k]))}
-async function buyBonus(M,o){if(busy)return;const lb=Number($('slotBet').value),nl=+$('lineSel').value,total=__R(lb*nl);if(!(lb>0))return toast('Choisis une mise.');
- const price=__Cc(total*o.x);if(price>balance)return toast('Solde insuffisant !');balance-=price;updateBalance();busy=true;$('spinSlots').disabled=true;clearLines();$('slotResult').textContent='BONUS ACHETÉ : '+fmt(price);let win=0;
- if(M.kind==='loup'){const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await wait(900);win=await playHuff(M,g,total)}
- else if(M.kind==='fish')win=await playBass(M,o.n,lb,nl,total);else win=await playBonus(M,total);
- $('fsBar').textContent='BONUS ACHETÉ : '+fmt(price)+' • GAIN : +'+fmt(win);busy=false;$('spinSlots').disabled=false}
+async function buyBonus(M,o){
+ if(busy)return;
+ const lb=Number($('slotBet').value),nl=+$('lineSel').value,total=__R(lb*nl);
+ if(!(lb>0))return toast('Choisis une mise.');
+ const price=__Cc(total*o.x);
+ if(price>balance)return toast('Solde insuffisant !');
+ balance-=price;updateBalance();busy=true;$('spinSlots').disabled=true;clearLines();
+ $('slotResult').textContent='BONUS ACHETÉ : '+fmt(price)+' — ACTIVATION...';
+ let win=0,completed=false;
+ try{
+  if(M.kind==='loup'){
+   const g=forceGrid(M,o.type,o.t);
+   await spinAnim(M,g,true);
+   await wait(500);
+   win=await playHuff(M,g,total);
+  }else if(M.kind==='fish'){
+   win=await playBass(M,o.n,lb,nl,total);
+  }else{
+   win=await playBonus(M,total);
+  }
+  completed=true;
+  $('fsBar').textContent='BONUS ACHETÉ : '+fmt(price)+' • GAIN : +'+fmt(win);
+ }catch(err){
+  console.error('Erreur activation bonus:',err);
+  balance=__R(balance+price);updateBalance();
+  $('slotResult').textContent='Le bonus a rencontré un problème et son prix a été remboursé.';
+  toast('Bonus non lancé : montant remboursé.');
+ }finally{
+  busy=false;
+  $('spinSlots').disabled=false;
+  if(!completed)auto=0;
+ }
+}
 loadMachine(0);
 let handOn=false,manual=false,pulling=false,auto=0,turbo=false,autoGo=false;
 async function spinNow(){
@@ -723,6 +751,24 @@ patchFn('runHuff',[[
 }
 </script>
 
+
+<!-- V63 : correction du tirage de la seconde roue mystère diamant -->
+<script id="v63-mystery-subresult-fix">
+(()=>{
+ 'use strict';
+ try{
+  const old=window.huffChain;
+  if(typeof old!=='function')throw new Error('huffChain introuvable');
+  let src=old.toString();
+  const needle="if(c.res==='mys'){const full=M2.wheel;";
+  if(!src.includes(needle))throw new Error('branche mystère introuvable');
+  src=src.replace(needle,"if(c.res==='mys'){const full=M2.wheel;const mysteryOptions=['saw','mega','mansion'];c.sub=mysteryOptions[Math.floor(Math.random()*mysteryOptions.length)];");
+  window.huffChain=(0,eval)('('+src+')');
+  console.info('V63 : seconde roue mystère corrigée');
+ }catch(e){console.error('V63 correction roue mystère',e)}
+})();
+</script>
+
 </body> (après ton <script> existant) -->
 <style>
 .rays{position:fixed;inset:-50%;z-index:-1;pointer-events:none;background:repeating-conic-gradient(#ffd36b2a 0 9deg,transparent 9deg 18deg);animation:rot 30s linear infinite}
@@ -840,7 +886,7 @@ MACH.forEach(M=>{const r=x=>Math.round(x*100)/100;
 
 const WNAME=['NORMALE','DORÉE','DIAMANT'],WGLOW=['#cfd6e4','#ffd36b','#5ce1ff'];
 async function huffChain(w,M,s,total,m){
- for(const c of s.chain){M.wheel=M.wheels[c.tier];w.innerHTML=wheelHTML(null,'hw');const G=WGLOW[c.tier],el=w.querySelector('#hw');
+ for(const c of s.chain){M.wheel=M.wheels[c.tier];const labels=M.wheels[c.tier].map(e=>({saw:'SCIE',mini:'MINI',minor:'MINOR',major:'MAJOR',grand:'GRAND',mega:'MÉGA CASQUE',mansion:'MANOIR',fs:'TOURS GRATUITS',up:'UPGRADE',jmega:'SUPER MÉGA',ultra:'ULTRA'}[e[0]]||e[0]));w.innerHTML=wheelHTML(labels,'hw',['#8a1c7c','#1b6aa5','#c26a00','#1a7a3a']);const G=WGLOW[c.tier],el=w.querySelector('#hw');
   el.style.borderColor=G;el.style.boxShadow='0 0 45px '+G+',inset 0 0 25px #000a';
   w.insertAdjacentHTML('afterbegin','<div style="font:bold 15px Arial;letter-spacing:2px;color:'+G+';text-shadow:0 0 10px '+G+'">'+art(['🪚','🥇','🔷'][c.tier])+' ROUE '+WNAME[c.tier]+'</div>');
   m.textContent='ROUE DE LA SCIE '+WNAME[c.tier]+' !';await wait(900);
@@ -1550,16 +1596,24 @@ patchFn('runHuff',[[
 }
 </script>
 
-<script id="v61">
-(function(){try{
-/* V61 : la CITADELLE (niveau au-dessus du palais) est expliquée dans les règles et la légende — uniquement via la ROUE MYSTÈRE */
-const rp=(n,pairs)=>{try{let s=window[n].toString();pairs.forEach(([a,b])=>{if(s.includes(a))s=s.replace(a,()=>b)});(0,eval)(s)}catch(e){console.warn('V61',n,e)}};
-{let src=window.rules.toString();const k="plus les prix des bonus montent.";
- if(src.includes(k)){src=src.replace(k,()=>k+"</td></tr><tr><td>🏯 CITADELLE</td><td colspan=\"3\">Niveau au-dessus du palais, impossible à obtenir autrement : uniquement dans le bonus de la ROUE MYSTÈRE. Elle ajoute 3 rangées de maisons, puis transforme les meilleures maisons en citadelles (3 avec SCIE, 4 avec MEGA HAT, 6 avec MANOIR). Prix des citadelles : jusqu’à x1000.");(0,eval)(src)}else console.warn("V61 règles non patchées")}
-/* légende : ajoute la citadelle dès qu’une citadelle est à l’écran */
-new MutationObserver(()=>{document.querySelectorAll('#chm').forEach(e=>{const lg=e.previousElementSibling;if(lg&&lg.textContent.includes('Diamant')&&!lg.querySelector('.c5l')&&document.querySelector('[style*="7df9ff"]')){lg.insertAdjacentHTML('beforeend','<span class="c5l" style="color:#7df9ff">🏯 Citadelle (roue mystère)</span>')}})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
-}catch(e){console.error('V61',e)}})();
+
+<!-- V63 : correction du tirage de la seconde roue mystère diamant -->
+<script id="v63-mystery-subresult-fix">
+(()=>{
+ 'use strict';
+ try{
+  const old=window.huffChain;
+  if(typeof old!=='function')throw new Error('huffChain introuvable');
+  let src=old.toString();
+  const needle="if(c.res==='mys'){const full=M2.wheel;";
+  if(!src.includes(needle))throw new Error('branche mystère introuvable');
+  src=src.replace(needle,"if(c.res==='mys'){const full=M2.wheel;const mysteryOptions=['saw','mega','mansion'];c.sub=mysteryOptions[Math.floor(Math.random()*mysteryOptions.length)];");
+  window.huffChain=(0,eval)('('+src+')');
+  console.info('V63 : seconde roue mystère corrigée');
+ }catch(e){console.error('V63 correction roue mystère',e)}
+})();
 </script>
+
 </body>
 </html>
 <style id="v35-premium-visual-pass">
@@ -2476,7 +2530,8 @@ const HN=['MEGA HAT','SUPER MEGA HAT','SUPER MEGA ULTRA HAT'],SN=['BUZZ SAW','ME
 window.__wt=0;window.__N={hat:()=>HN[__wt],saw:()=>SN[__wt]};
 const M=MACH.find(m=>m.kind==='loup');
 if(!M.wheels[2].some(e=>e[0]==='mys'))M.wheels[2].push(['mys',2.04]); /* 2 % */
-function rp(n,pairs){try{let s=window[n].toString();pairs.forEach(([a,b])=>{s=s.split(a).join(b)});(0,eval)(s)}catch(e){console.warn('rp',n,e)}}
+function rp(n,pairs){let s=window[n].toString();pairs.forEach(([a,b])=>{s=s.split(a).join(b)});(0,eval)(s)}
+rp('runHuff',[["chain.push({tier:wt,res:wr});","chain.push({tier:wt,res:wr});if(wr==='mys'){wr=pw([['saw',40],['mega',40],['mansion',20]]);chain[chain.length-1].sub=wr}"]]);
 rp('playHuff',[["Un MÉGA CASQUE pose des maisons !","Un '+__N.hat()+' pose des maisons !"],["Une scie part de sa case et traverse la rangée !","Un BUZZ SAW part de sa case et traverse la rangée !"],["Une scie traverse la rangée !","Un BUZZ SAW traverse la rangée !"],["SCIE DORÉE : aller-retour !","MEGA BUZZ SAW : aller-retour !"],["SCIE DIAMANT : aller, retour, aller !","SUPER MEGA BUZZ SAW : aller, retour, aller !"]]);
 rp('rules',[["MÉGA CASQUE (gros bloc de maisons)","MEGA HAT (gros bloc de maisons ; SUPER MEGA HAT sur la roue dorée, SUPER MEGA ULTRA HAT sur la diamant)"],["SCIE (des scies","BUZZ SAW / MEGA BUZZ SAW / SUPER MEGA BUZZ SAW (des scies"],["TOURS GRATUITS ou JACKPOT","TOURS GRATUITS, ROUE MYSTÈRE ? (2 % sur la roue diamant : mini-roue SCIE / MEGA HAT / MANOIR) ou JACKPOT"]]);
 const b0=window.banner;window.banner=t=>b0(String(t).replace(/MÉGA CASQUES?/g,m=>__N.hat()+(m.endsWith('S')?'S':'')).replace('LES SCIES','LES BUZZ SAWS'));
@@ -2527,278 +2582,400 @@ window.huffChain=async function(w,M2,s,total,m){
   if(c.res==='up'){m.textContent='UPGRADE ! ROUE '+WNAME[c.tier+1];banner('UPGRADE !');flash(TC[c.tier+1].g);sfx(880,.4);coinRain(20);await wait(1800)}}};
 }catch(e){console.error('V55',e)}})();
 </script>
-<script id="v56">
-(function(){try{
-const V8=window.V8,H=V8&&V8.h,M=MACH.find(m=>m.kind==='loup');
-/* 1) SCIE : son doux (plus de grésillement agressif) */
-function soft(f){try{const {osc,noise,now}=H,t=now();noise(t,.07,.035,{f:2600+f*2,f2:4200,Q:1.2,a:.01});osc('triangle',300+f*1.5,t,.09,.035,{f2:520+f*2,fd:.07,lp:2200})}catch(e){}}
-if(H&&H.SND){H.SND.sawcut=soft;H.SND.saws=function(){try{const {osc,noise,now}=H,t=now();noise(t,.45,.06,{f:1200,f2:5000,Q:.8,a:.2});[523,659,784].forEach((f,i)=>osc('sine',f,t+.12+i*.09,.35,.05,{send:.3}))}catch(e){}}}
-const n0=window.note;window.note=function(f,d,v,ty){if(ty==='sawtooth'&&d===.14){soft(f);return}return n0.apply(this,arguments)};
-/* 2) JETONS jackpot : vraies pièces de casino */
-const JT={mini:['#ffd9b0','#cd7f32','#5a2f0c','#2f86e0','MINI',0],minor:['#ffffff','#c5cedc','#5d687c','#12b886','MINOR',0],major:['#fff4b0','#f5b700','#7a4a00','#e0245e','MAJOR',1],jmega:['#f3d9ff','#a855f7','#32095f','#ffcf33','MEGA',2],ultra:['#fff0b0','#ff3b30','#4a0006','#ffd24a','ULTRA',3]};let jn=0;
-const st=(n,R,r,cx,cy)=>{let p='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?r:R;p+=(cx+Math.cos(a)*q).toFixed(1)+','+(cy+Math.sin(a)*q).toFixed(1)+' '}return p};
-window.jcoin=function(k,sz){const T=JT[k];if(!T)return'';sz=sz||40;const u='j56'+k+(++jn),L=T[5],D='#12081f';
- let b='<defs><radialGradient id="'+u+'a" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="'+T[0]+'"/><stop offset=".5" stop-color="'+T[1]+'"/><stop offset="1" stop-color="'+T[2]+'"/></radialGradient><linearGradient id="'+u+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="'+T[3]+'"/><stop offset="1" stop-color="'+D+'"/></linearGradient><linearGradient id="'+u+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffc933"/><stop offset="1" stop-color="#9a5a00"/></linearGradient></defs>';
- b+='<ellipse cx="32" cy="61" rx="24" ry="3" fill="#000" opacity=".4"/>';
- if(L>=1)b+='<polygon points="'+st(L>=3?20:L>=2?16:12,31.8,L>=3?24:26,32,31)+'" fill="url(#'+u+'g)" stroke="'+D+'" stroke-width="1.8" stroke-linejoin="round"'+(L>=2?' class="v8pulse"':'')+'/>';
- b+='<circle cx="32" cy="31" r="27" fill="url(#'+u+'a)" stroke="'+D+'" stroke-width="2.6"/>';
- for(let i=0;i<12;i++)b+='<rect x="29.2" y="3.6" width="5.6" height="7.4" rx="1.4" fill="'+(i%2?'#fff':T[3])+'" stroke="'+D+'" stroke-width=".9" transform="rotate('+i*30+' 32 31)"/>';
- b+='<circle cx="32" cy="31" r="17" fill="url(#'+u+'a)" stroke="#fff" stroke-opacity=".7" stroke-width="1.6"/><circle cx="32" cy="31" r="14.2" fill="none" stroke="'+D+'" stroke-opacity=".55" stroke-width="1" stroke-dasharray="1.4 1.6"/>';
- if(L>=2)b+='<path d="M19 28L21 14L27.5 21L32 9L36.5 21L43 14L45 28z" fill="url(#'+u+'g)" stroke="'+D+'" stroke-width="1.7" stroke-linejoin="round"/><circle cx="32" cy="10" r="2.3" fill="#ff2448" stroke="'+D+'"/><circle cx="21" cy="14.5" r="1.7" fill="#7df9ff"/><circle cx="43" cy="14.5" r="1.7" fill="#7df9ff"/>';
- else if(L===1)b+='<polygon points="'+st(5,10,4.2,32,19)+'" fill="url(#'+u+'g)" stroke="'+D+'" stroke-width="1.5" stroke-linejoin="round"/>';
- else b+='<polygon points="32,10 40,18 32,28 24,18" fill="url(#'+u+'b)" stroke="'+D+'" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 18H40M32 10L29 18L32 28M32 10L35 18L32 28" stroke="#fff" stroke-opacity=".7" stroke-width=".9" fill="none"/>';
- b+='<polygon points="1.5,33 62.5,33 57.5,41 62.5,49 1.5,49 6.5,41" fill="url(#'+u+'b)" stroke="'+D+'" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 35.2H59" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/><text x="32" y="45.4" font-size="'+(T[4].length>4?10:11.5)+'" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" fill="#fff" stroke="'+D+'" stroke-width="2.6" paint-order="stroke">'+T[4]+'</text>';
- if(L===3)b+=[[20,56],[32,58.5],[44,56]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.7" fill="url(#'+u+'g)" stroke="'+D+'" stroke-width="1.2"/>').join('');
- b+='<path d="M11 21A23 23 0 0 1 27 7" stroke="#fff" stroke-opacity=".75" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M53 8l1.5 3.6 3.6 1.5-3.6 1.5L53 18l-1.5-3.4-3.6-1.5 3.6-1.5z" fill="#fff"/>';
- return'<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="overflow:visible'+(L>=2?';filter:drop-shadow(0 0 7px '+(L>2?'#ff2448':'#b36bff')+')':'')+'">'+b+'</svg>'};
-/* 3) ROUE : couleurs vives + liste des prix + mystère listé */
-const PAL=[['#e53935','#1e88e5','#fdd835','#43a047','#8e24aa','#fb8c00'],['#d81b60','#00acc1','#ffb300','#7cb342','#5e35b1','#f4511e'],['#00e5ff','#ff1744','#ffea00','#00e676','#d500f9','#ff9100']];
-const wh0=window.wheelHTML;window.wheelHTML=function(l,id,c,sz){let h=wh0.apply(this,arguments),t=Math.min(2,window.__wt||0),i=0;
- h=h.replace(/(<path d="M150,150L[^"]*" fill=")(#[0-9a-fA-F]{3,6})(")/g,(m,a,col,z)=>(Object.values(JCOL).includes(col)||col==='#2a0a4a')?m:a+PAL[t][(i++)%6]+z);
- if(id==='hw'&&M.wheel.length===3)h='<div style="font:bold 12px Arial;color:#e5c9ff;line-height:1.5;text-align:center;margin:4px 0">✦ SUPER MEGA ULTRA BUZZ SAW<br>✦ SUPER MEGA ULTRA GIGA HAT<br>✦ SUPER MEGA MANOIR ✦ CITADELLE</div>'+h;
- else if(id==='hw'&&t===2)h='<div style="font:bold 11px Arial;color:#c99bff;text-align:center">? = ROUE MYSTÈRE : BUZZ SAW / GIGA HAT / MANOIR</div>'+h;return h};
-/* 4) Bonus rares mais très gros + 1er bonus diamant = mystère direct */
-M.jp={mini:10,minor:40,major:200,jmega:1500,ultra:10000};
-M.wheels[0]=[['saw',34],['mega',16],['fs',30],['mini',9],['minor',2],['up',6],['mansion',3],['major',.35],['jmega',.02]];
-M.wheels[1]=[['saw',22],['mega',20],['fs',16],['mansion',10],['up',7],['mini',9],['minor',6],['major',2.4],['jmega',.4],['ultra',.04]];
-M.wheels[2]=[['saw',18],['mega',20],['fs',10],['mansion',14],['mini',8],['minor',8],['major',4.5],['jmega',1],['ultra',.2],['mys',2.04]];M.wheel=M.wheels[0];
-{let s=runHuff.toString();const a="pw(again?[['saw',1],['mega',1],['mansion',1]]:M.wheels[wt])";if(s.includes(a)){s=s.split(a).join("(wt===2&&!again&&!chain.length?'mys':"+a+")");(0,eval)(s)}}
-const sw0=window.spinW;window.spinW=function(d,id,i,n){if(n===3)window.__mys=1;return sw0.apply(this,arguments)};
-const hc0=window.huffChain;window.huffChain=function(){window.__mys=0;return hc0.apply(this,arguments)};
-const b0=window.banner;window.banner=t=>{t=String(t).replace(/undefined/g,'ROUE MYSTÈRE');if(window.__mys){t=t.replace('SUPER MEGA ULTRA HAT','SUPER MEGA ULTRA GIGA HAT').replace('SUPER MEGA BUZZ SAW','SUPER MEGA ULTRA BUZZ SAW').replace(/^MANOIR/,'SUPER MEGA MANOIR — CITADELLE')}return b0(t)};
-/* 5) Musique : import de fichier fiable */
-const f=document.getElementById('mfile');if(f){const n=f.cloneNode(true);f.replaceWith(n);let au=null;const msg=x=>{const e=document.getElementById('mpMsg');if(e)e.textContent=x};
- const kill=()=>{if(au){au.pause();au=null}};
- n.addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;try{window.setMusic(false)}catch(x){}try{stopOthers()}catch(x){}kill();
-  try{au=new Audio();au.loop=true;au.volume=(+document.getElementById('mpVol').value||70)/100;au.src=URL.createObjectURL(fl);au.onerror=()=>msg('Format non lu : essaie un MP3 ou M4A.');
-   const p=au.play();p&&p.then(()=>msg('♫ En lecture : '+fl.name)).catch(()=>msg('Touche ⏯ pour lancer : '+fl.name))}catch(x){msg('Erreur : '+x.message)}});
- const g=id=>document.getElementById(id),pl=g('mpPlay').onclick,sp=g('mpStop').onclick,mu=g('mus').onclick;
- g('mpPlay').onclick=e=>{if(au){au.paused?au.play():au.pause()}else pl&&pl(e)};g('mpStop').onclick=e=>{kill();sp&&sp(e)};g('mus').onclick=e=>{kill();mu&&mu(e)};
- const v=g('mpVol'),vo=v.oninput;v.oninput=e=>{if(au)au.volume=(+v.value)/100;vo&&vo(e)}}
-}catch(e){console.error('V56',e)}})();
-</script>
-<script id="v57">
-(function(){try{
-const M=MACH.find(m=>m.kind==='loup');
-document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="gx56" cx=".4" cy=".35" r=".9"><stop offset="0" stop-color="#b36bff"/><stop offset=".5" stop-color="#4a1a9a"/><stop offset="1" stop-color="#0a0630"/></radialGradient></defs></svg><style>@keyframes gx56{to{transform:rotate(360deg)}}@keyframes gt56{50%{opacity:.25}}.gxs{transform-origin:150px 150px;animation:gx56 40s linear infinite}.gxs circle{animation:gt56 1.6s ease-in-out infinite}</style>');
-const W=[['SUPER MEGA','ULTRA','BUZZ SAW','#00e5ff','#0a3a7a'],['SUPER MEGA','ULTRA GIGA','HAT','#ff4fd8','#6a0a6a'],['SUPER MEGA','MANOIR','CITADELLE','#ffd36b','#7a4a00']];
-function galaxy(id){const P=(a,r)=>{a*=Math.PI/180;return(150+r*Math.sin(a)).toFixed(1)+','+(150-r*Math.cos(a)).toFixed(1)};let w='',t='',s='',d='';
- W.forEach((x,i)=>{const a=i*120,b=a+120,m=a+60;d+='<linearGradient id="gw'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+x[3]+'"/><stop offset="1" stop-color="'+x[4]+'"/></linearGradient>';
-  w+='<path d="M150,150L'+P(a,122)+'A122 122 0 0 1 '+P(b,122)+'Z" fill="url(#gw'+i+')" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>';
-  t+='<g transform="rotate('+(i==1?0:m)+' 150 150)" font-family="Arial Black,Arial" font-weight="900" text-anchor="middle" fill="#fff" stroke="#0a0630" stroke-width="3" paint-order="stroke"><text x="150" y="'+(i==1?207:60)+'" font-size="12">'+x[0]+'</text><text x="150" y="'+(i==1?224:76)+'" font-size="15">'+x[1]+'</text><text x="150" y="'+(i==1?241:93)+'" font-size="15" fill="'+(i==2?'#ffe36b':'#fff')+'">'+x[2]+'</text></g>'});
- for(let i=0;i<46;i++){const a=Math.random()*360,r=Math.random()*118;const p=P(a,r).split(',');s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(Math.random()*1.6+.5)+'" fill="#fff" style="animation-delay:'+(-Math.random()*2).toFixed(2)+'s"/>'}
- return'<div class="w55" style="width:290px;height:290px"><div id="'+id+'" class="w55r" data-n="3" data-a="[0,120,240,360]" style="transition:transform 6.5s cubic-bezier(.08,.7,.1,1)"><svg viewBox="0 0 300 300"><defs>'+d+'<radialGradient id="gbg"><stop offset="0" stop-color="#2b0f6a"/><stop offset="1" stop-color="#050218"/></radialGradient></defs><circle cx="150" cy="150" r="124" fill="url(#gbg)"/>'+w+'<g class="gxs">'+s+'</g>'+t+'</svg></div><svg class="w55o" viewBox="0 0 300 300"><circle cx="150" cy="150" r="136" fill="none" stroke="#7b3cff" stroke-width="26"/><circle cx="150" cy="150" r="149" fill="none" stroke="#e0b8ff" stroke-width="2"/>'+[...Array(24)].map((_,i)=>{const p=P(i*15,136).split(',');return'<circle class="b'+(i%2)+'" cx="'+p[0]+'" cy="'+p[1]+'" r="4.3" fill="#e9d4ff" style="filter:drop-shadow(0 0 4px #b36bff)"/>'}).join('')+'<circle cx="150" cy="150" r="32" fill="url(#gx56)" stroke="#e0b8ff" stroke-width="3"/><text x="150" y="164" font-size="38" font-weight="900" text-anchor="middle" fill="#ffe36b" stroke="#2a0a6a" stroke-width="3" paint-order="stroke">?</text></svg><div class="wptr w55p"><svg viewBox="0 0 34 44"><path d="M17 43L4 15A14 14 0 1 1 30 15Z" fill="#ff2448" stroke="#fff3a0" stroke-width="2.5"/><circle cx="17" cy="14" r="5.5" fill="#ffe08a" stroke="#8a5200" stroke-width="1.5"/></svg></div></div>'}
-const w1=window.wheelHTML;window.wheelHTML=function(l,id,c,z){
- if(id==='hw'&&M.wheel.length===3)return'<div style="font:bold 12px Arial;color:#e5c9ff;text-align:center;margin:2px 0">✦ UNE ROUE GALACTIQUE ✦</div>'+galaxy(id);
- let h=w1.apply(this,arguments);
- h=h.replace(/(<path d="M150,150L[^"]*" fill=")#2a0a4a(")/g,'$1url(#gx56)$2').replace(/fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">\?<\/text>/g,'fill="#ffe36b" stroke="#2a0a6a" stroke-width="4" paint-order="stroke" style="filter:drop-shadow(0 0 6px #b36bff)">?</text>');
- return h};
-const b1=window.banner;window.banner=t=>b1(String(t).replace(/undefined/gi,'?'));
-}catch(e){console.error('V57',e)}})();
-</script>
-<script id="v58">
-(function(){try{
-const M=MACH.find(m=>m.kind==='loup'),pw0=window.pw;
-window.__first=true;window.__mysSub=null;
-window.pw=function(list){let r=pw0.apply(this,arguments);
- if(list===M.wheels[0]||list===M.wheels[1])window.__first=false;
- if(list===M.wheels[2]){if(window.__first){r='mys'}window.__first=false;
-  if(r==='mys'){r=pw0([['saw',40],['mega',40],['mansion',20]]);window.__mysSub=r}}
- return r};
-const o=window.runHuff;window.runHuff=function(){window.__first=true;window.__mysSub=null;const R=o.apply(this,arguments);
- try{if(window.__mysSub){const w=R.steps.find(s=>s.t==='wheel'&&s.chain);if(w){const c=w.chain[w.chain.length-1];c.res='mys';c.sub=window.__mysSub}}}catch(e){}return R};
-}catch(e){console.error('V58',e)}})();
-</script>
-<script id="v60">
-(function(){try{
-const M=MACH.find(m=>m.kind==='loup'),pw0=window.__pw0||(()=>{const f=window.pw;return f})();
-/* niveau 5 : CITADELLE (après le palais) */
-M.T[5]=[[5,35],[15,30],[50,22],[250,10],[1000,3]];
-PH[5]={n:'CITADELLE',d:['#7df9ff','#fff3a8','#ff4fd8']};LC5[5]='#7df9ff';
-ART.hs5='<defs><linearGradient id="c5g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="1" stop-color="#d9981a"/></linearGradient><linearGradient id="c5b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff3ff"/><stop offset="1" stop-color="#2a6ad8"/></linearGradient></defs><rect x="3" y="30" width="58" height="28" fill="url(#c5g)" stroke="#5a3a00" stroke-width="2"/><rect x="1" y="20" width="13" height="38" fill="url(#c5g)" stroke="#5a3a00" stroke-width="2"/><rect x="50" y="20" width="13" height="38" fill="url(#c5g)" stroke="#5a3a00" stroke-width="2"/><path d="M-1 20L7.5 7L16 20zM48 20L56.5 7L65 20z" fill="url(#c5b)" stroke="#12306a" stroke-width="2"/><rect x="20" y="16" width="24" height="42" fill="url(#c5g)" stroke="#5a3a00" stroke-width="2"/><path d="M17 17Q32-4 47 17z" fill="url(#c5b)" stroke="#12306a" stroke-width="2"/><path d="M32 2V-3M32 2l7-3-7-3" stroke="#ff2448" stroke-width="2" fill="#ff2448"/><path d="M26 58V46a6 6 0 0 1 12 0V58z" fill="#2a0a50" stroke="#5a3a00" stroke-width="1.6"/><circle cx="32" cy="29" r="4" fill="#ff4fd8" stroke="#5a3a00"/><circle cx="7.5" cy="32" r="2.4" fill="#7df9ff"/><circle cx="56.5" cy="32" r="2.4" fill="#7df9ff"/><circle cx="7.5" cy="44" r="2.4" fill="#7df9ff"/><circle cx="56.5" cy="44" r="2.4" fill="#7df9ff"/>';
-if(window.__wrapAll)try{__wrapAll()}catch(e){}
-Object.defineProperty(Array.prototype,'5',{configurable:true,get(){return(this.length===5&&this[1]==='🌾'&&this[4]==='🏰')?'🏯':undefined},set(v){Object.defineProperty(this,'5',{value:v,writable:true,configurable:true,enumerable:true})}});
-{const s=huffBlow.toString().replace(/lv<=4/g,'lv<=5').replace('if(lv===4)','if(lv>=4)');(0,eval)(s)}
-/* bonus de la roue mystère : +3 rangées et citadelles */
-const o=window.runHuff;window.runHuff=function(){const R=o.apply(this,arguments);
- try{const w=R.steps.find(s=>s.t==='wheel'&&s.chain),c=w&&w.chain[w.chain.length-1];if(!c||c.res!=='mys')return R;
-  const sub=c.sub,n0=R.rows,rnd=n=>Math.floor(Math.random()*n),pz=l=>pw(M.T[l].filter(e=>e[0]<=[0,3,15,50,250][l]));
-  const pad=F=>{for(let i=0;i<3;i++)F.push([0,0,0,0,0])};
-  const lv=sub==='mansion'?4:sub==='mega'?3:2,wi=R.steps.indexOf(w);R.steps.forEach((s,i)=>{if(s.F){pad(s.F);if(i>wi)for(let r=n0;r<n0+3;r++)s.F[r]=[lv,lv,lv,lv,lv]}if(s.g)for(let k=0;k<3;k++)s.g.push([0,0,0,0,0].map(()=>rnd(6)))});pad(R.F);for(let i=0;i<3;i++)R.prizes.push([0,0,0,0,0]);R.rows=n0+3;
-  const cells=[];
-  for(let r=n0;r<n0+3;r++)for(let k=0;k<5;k++){R.F[r][k]=lv;R.prizes[r][k]=pz(lv);cells.push([r,k])}
-  const all=[];R.F.forEach((row,r)=>row.forEach((l,k)=>{if(l)all.push([r,k,l+Math.random()*.9])}));all.sort((a,b)=>b[2]-a[2]);
-  const nc=sub==='mansion'?6:sub==='mega'?4:3;all.slice(0,nc).forEach(([r,k])=>{R.F[r][k]=5;R.prizes[r][k]=pw(M.T[5])});
-  R.mult=R.prizes.reduce((a,row)=>a+row.reduce((x,y)=>x+y,0),0);
-  const F0=R.F.map((r,i)=>i<n0?r.map(()=>0):r.map(()=>lv));R.steps.splice(wi+1,0,{t:'hats',cells,F:F0});
- }catch(e){console.error('V60',e)}return R};
-}catch(e){console.error('V60',e)}})();
-</script>
-<script id="v62">
-/* V62 — ROUE MYSTÈRE : fond émeraude en bas, casques plus communs (jamais sur les 3 rangées du bas),
-   casque qui bouge seulement depuis une FORTERESSE (jamais depuis un palais), MANOIR = chaque casque devient une FORTERESSE IMPÉRIALE */
-(function(){try{
-const M=MACH.find(m=>m.kind==='loup');
-const MYS_HELM=.15; /* probabilité d'un casque par case (rangées du haut) dans le bonus mystère — modifiable */
-const NAME='FORTERESSE IMPÉRIALE';
 
-/* ---------- 1) NOM + DESSIN ---------- */
-PH[5]={n:NAME,d:['#3df0a0','#d8fff0','#ffe27a']};LC5[5]='#3df0a0';
-ART.hs5=__U('<defs>'+
- '<linearGradient id="f5s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d2fa"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#9a90c8"/></linearGradient>'+
- '<linearGradient id="f5g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#b8780a"/></linearGradient>'+
- '<linearGradient id="f5r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a99cff"/><stop offset="1" stop-color="#34199c"/></linearGradient>'+
- '<radialGradient id="f5d" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fffbc8"/><stop offset=".5" stop-color="#ffcf33"/><stop offset="1" stop-color="#a8660a"/></radialGradient>'+
- '<radialGradient id="f5w" cx=".5" cy=".5" r=".65"><stop offset="0" stop-color="#fff9c0"/><stop offset="1" stop-color="#ff9a1a"/></radialGradient>'+
- '</defs>'+
- '<ellipse cx="32" cy="60.5" rx="30" ry="2.6" fill="#000" opacity=".32"/>'+
- /* muraille */
- '<rect x="2" y="40" width="60" height="19" fill="url(#f5s)" stroke="#3a2a7a" stroke-width="2"/>'+
- '<path d="M3 46h58M3 52h58" stroke="#8a80b8" stroke-opacity=".4" stroke-width="1"/>'+
- '<path d="M14 40v-4h3.5v4M19 40v-4h3v4M42 40v-4h3v4M46.5 40v-4h3.5v4" fill="url(#f5s)" stroke="#3a2a7a" stroke-width="1.6"/>'+
- '<rect x="2" y="56.5" width="60" height="2.6" fill="url(#f5g)" stroke="#6a3a00" stroke-width="1"/>'+
- /* tours d'angle */
- '<g stroke="#3a2a7a" stroke-width="2">'+
- '<rect x="2" y="27" width="12" height="32" fill="url(#f5s)"/><rect x="50" y="27" width="12" height="32" fill="url(#f5s)"/>'+
- '<path d="M2 27v-4h3v4M6.5 27v-4h3v4M11 27v-4h3v4M50 27v-4h3v4M54.5 27v-4h3v4M59 27v-4h3v4" fill="url(#f5s)" stroke-width="1.5"/>'+
- '</g>'+
- '<path d="M0.5 23L8 8L15.5 23Z" fill="url(#f5r)" stroke="#1a0a5a" stroke-width="2" stroke-linejoin="round"/>'+
- '<path d="M48.5 23L56 8L63.5 23Z" fill="url(#f5r)" stroke="#1a0a5a" stroke-width="2" stroke-linejoin="round"/>'+
- '<path d="M3 20l5-9 5 9M51 20l5-9 5 9" fill="none" stroke="#ffd24a" stroke-width="1.1" opacity=".8"/>'+
- '<circle cx="8" cy="7" r="2.2" fill="url(#f5g)" stroke="#6a3a00" stroke-width="1"/><circle cx="56" cy="7" r="2.2" fill="url(#f5g)" stroke="#6a3a00" stroke-width="1"/>'+
- '<path d="M6.3 40V35a1.7 1.7 0 0 1 3.4 0V40zM54.3 40V35a1.7 1.7 0 0 1 3.4 0V40z" fill="url(#f5w)" stroke="#6a3a00" stroke-width=".9"/>'+
- '<circle cx="8" cy="48" r="2.3" fill="#7df9ff" stroke="#fff" stroke-width=".9"/><circle cx="56" cy="48" r="2.3" fill="#ff4fd8" stroke="#fff" stroke-width=".9"/>'+
- /* donjon central */
- '<rect x="22" y="21" width="20" height="38" fill="url(#f5s)" stroke="#3a2a7a" stroke-width="2"/>'+
- '<rect x="19.5" y="33" width="25" height="3.4" rx="1" fill="url(#f5g)" stroke="#6a3a00" stroke-width="1.2"/>'+
- '<rect x="20" y="19" width="24" height="3.6" rx="1" fill="url(#f5g)" stroke="#6a3a00" stroke-width="1.2"/>'+
- '<path d="M23 19.5Q32 -3 41 19.5Z" fill="url(#f5d)" stroke="#6a3a00" stroke-width="2" stroke-linejoin="round"/>'+
- '<path d="M27 17Q28 9 32 6M37 17Q36 9 32 6" fill="none" stroke="#b8780a" stroke-width="1" opacity=".7"/>'+
- '<path d="M32 8.5V1.6" stroke="#6a3a00" stroke-width="1.6" stroke-linecap="round"/>'+
- '<path d="M32.6 1.8h7.4l-2 2.4 2 2.4h-7.4z" fill="#ff2448" stroke="#fff3a0" stroke-width=".9" stroke-linejoin="round"/>'+
- '<path d="M25.3 32V27a2 2 0 0 1 4 0V32zM34.7 32V27a2 2 0 0 1 4 0V32z" fill="url(#f5w)" stroke="#6a3a00" stroke-width=".9"/>'+
- '<circle cx="32" cy="28" r="2.6" fill="#ff4fd8" stroke="#fff3a0" stroke-width="1"/>'+
- /* couronne + porte */
- '<path d="M26.5 45L27.6 39.5L30.4 42.4L32 38L33.6 42.4L36.4 39.5L37.5 45Z" fill="url(#f5g)" stroke="#6a3a00" stroke-width=".9" stroke-linejoin="round"/>'+
- '<circle cx="32" cy="37.6" r="1" fill="#7df9ff"/>'+
- '<path d="M27.6 59V51.5a4.4 4.4 0 0 1 8.8 0V59z" fill="#25084a" stroke="#ffd24a" stroke-width="1.6"/>'+
- '<path d="M30 49.5V59M32 48.5V59M34 49.5V59M27.8 54h8.4" stroke="#ffd24a" stroke-width=".8" opacity=".9"/>'+
- /* étincelles */
- '<path d="M19 12l.9 2.3 2.3.9-2.3.9L19 18.4l-.9-2.3-2.3-.9 2.3-.9zM47 14l.7 1.8 1.8.7-1.8.7L47 19l-.7-1.8-1.8-.7 1.8-.7z" fill="#fff" opacity=".9"/>'+
- '<path d="M30.2 12.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff" opacity=".55"/>');
+<!-- ROYAL PALACE V56 — roue, jetons, sons et bonus -->
+<style id="v56-premium-fix">
+/* Jetons : relief métal, tranche, incrustation et reflets */
+.tk{filter:drop-shadow(0 5px 5px #000d) drop-shadow(0 0 5px #ffd36b55)!important;isolation:isolate}
+.tk svg{overflow:visible}
+.tk .ti{inset:17%!important;filter:drop-shadow(0 2px 2px #000b)}
+.jl{gap:9px!important}
+.jl>div{border-width:2px!important;border-radius:12px!important;background:linear-gradient(145deg,#30233b,#100c18)!important;box-shadow:inset 0 1px #fff4,0 5px 12px #0008!important;padding:8px!important}
+.jl>div svg{width:42px!important;height:42px!important;filter:drop-shadow(0 3px 3px #000b)!important}
+.jl>div b{letter-spacing:1px;text-shadow:0 1px 5px #000}
+.jl>div.hit{transform:scale(1.06);box-shadow:0 0 24px currentColor,inset 0 0 15px #fff3!important}
+.w55{filter:drop-shadow(0 12px 22px #000d) drop-shadow(0 0 15px #e6b64c55)!important}
+.w55r{filter:drop-shadow(0 2px 3px #0009)}
+.w55s .tk{transform:scale(1.04)}
+#mp input[type=file]{display:block;max-width:100%;margin-top:8px;color:#ffe7a7;font:12px Arial}
+#mp label{display:block;line-height:1.6}
+#mpMsg{min-height:18px;font:12px Arial;color:#ffe6a0;overflow-wrap:anywhere}
+</style>
+<script id="v56-gameplay-fixes">
+(()=>{
+'use strict';
+/* 1) Roulette classique : secteurs bijou, jante or et centre gravé */
+try{
+ const drawPremium=()=>{
+  const wheel=document.getElementById('wheel'),c=wheel.getContext('2d'),cx=250,cy=250,a=Math.PI*2/nums.length;
+  c.clearRect(0,0,500,500);c.save();c.translate(cx,cy);c.rotate(-Math.PI/2);
+  const jewel=['#b51f46','#111827','#176b50','#244d91','#7c2d74','#a64b22','#182d48','#9b7a24'];
+  nums.forEach((n,i)=>{
+   const st=i*a,en=(i+1)*a;
+   c.beginPath();c.moveTo(0,0);c.arc(0,0,226,st,en);c.closePath();
+   c.fillStyle=n===0?'#08794f':jewel[i%jewel.length];c.fill();
+   c.strokeStyle='#f8dda0';c.lineWidth=2.2;c.stroke();
+   c.beginPath();c.arc(0,0,221,st,en);c.strokeStyle='#ffffff35';c.lineWidth=1;c.stroke();
+   c.save();c.rotate(st+a/2);c.translate(190,0);c.rotate(Math.PI/2);
+   c.fillStyle='#fff7df';c.font='900 16px Georgia';c.textAlign='center';c.shadowColor='#000';c.shadowBlur=4;c.fillText(n,0,5);c.restore();
+  });
+  c.beginPath();c.arc(0,0,230,0,Math.PI*2);c.strokeStyle='#f5d27b';c.lineWidth=8;c.stroke();
+  c.beginPath();c.arc(0,0,77,0,Math.PI*2);c.fillStyle='#b17a2b';c.fill();c.strokeStyle='#ffe7a0';c.lineWidth=5;c.stroke();
+  c.beginPath();c.arc(0,0,63,0,Math.PI*2);c.fillStyle='#171020';c.fill();c.strokeStyle='#fff0c1';c.lineWidth=1.5;c.stroke();
+  c.fillStyle='#ffe5a0';c.textAlign='center';c.font='bold 15px Georgia';c.fillText('ROYAL',0,-2);
+  c.font='bold 8px Arial';c.letterSpacing='2px';c.fillText('PALACE',0,13);
+  for(let i=0;i<37;i++){const t=i*a,x=Math.cos(t)*235,y=Math.sin(t)*235;c.beginPath();c.arc(x,y,2.7,0,Math.PI*2);c.fillStyle=i%2?'#fff0bd':'#d99b37';c.fill()}
+  c.restore();
+  base.getContext('2d').clearRect(0,0,500,500);base.getContext('2d').drawImage(wheel,0,0);frame(0);
+ };
+ drawPremium();
+}catch(e){console.warn('V56 roulette',e)}
 
-/* contour des cases niveau 5 pendant les tours */
-try{MAT5[5]='linear-gradient(145deg,#27e89acc,#087a4ccc 55%,#27e89acc) padding-box,linear-gradient(135deg,#eafff4,#3df0a0 18%,#0a8f5c 36%,#05402c 52%,#16c585 70%,#d8fff0 86%,#3df0a0) border-box';GL5[5]='0 0 18px #00ff9c,0 0 6px #fff,inset 0 0 10px #b6ffe0aa'}catch(e){console.warn('V62 MAT5',e)}
-if(window.__wrapAll)try{__wrapAll()}catch(e){}
+/* 2) Jetons jackpots : chaque rang a sa vraie pièce premium */
+try{
+ const oldJcoin=window.jcoin;
+ window.jcoin=function(k,sz){
+  sz=sz||42;
+  const cfg={
+   mini:{name:'MINI',a:'#ffe1ad',b:'#d98a36',d:'#71350e',shape:'circle',mark:'✦'},
+   minor:{name:'MINOR',a:'#f5fbff',b:'#aab9cf',d:'#43536e',shape:'oct',mark:'◆'},
+   major:{name:'MAJOR',a:'#fff3a8',b:'#e5a51b',d:'#754000',shape:'hex',mark:'★'},
+   jmega:{name:'MEGA',a:'#f1d0ff',b:'#963ce8',d:'#390b71',shape:'star',mark:'✦'},
+   ultra:{name:'ULTRA',a:'#fff1b0',b:'#ff4b42',d:'#690018',shape:'star',mark:'♛'}
+  }[k];
+  if(!cfg)return oldJcoin?oldJcoin(k,sz):'';
+  const shape=cfg.shape==='circle'?'<circle cx="32" cy="32" r="28"/>':
+   cfg.shape==='oct'?'<polygon points="21,3 43,3 61,21 61,43 43,61 21,61 3,43 3,21"/>':
+   cfg.shape==='hex'?'<polygon points="32,2 58,17 58,47 32,62 6,47 6,17"/>':
+   '<polygon points="32,1 39,19 59,9 51,29 63,36 49,43 56,61 36,51 26,63 24,45 4,49 16,33 4,19 25,22"/>';
+  const id='v56_'+k;
+  return '<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="overflow:visible;filter:drop-shadow(0 3px 3px #000b)">'+
+   '<defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+cfg.a+'"/><stop offset=".48" stop-color="'+cfg.b+'"/><stop offset="1" stop-color="'+cfg.d+'"/></linearGradient>'+
+   '<radialGradient id="'+id+'h" cx=".28" cy=".2" r=".9"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>'+
+   '<g transform="translate(0 2)">'+shape.replace(/<([a-z]+)( |>)/,'<$1 fill="#160b1c" stroke="#08050c" stroke-width="2"$2')+'</g>'+
+   '<g>'+shape.replace(/<([a-z]+)( |>)/,'<$1 fill="url(#'+id+'g)" stroke="#fff0bd" stroke-width="2.4"$2')+'</g>'+
+   '<circle cx="32" cy="32" r="21.5" fill="#180f25" stroke="'+cfg.a+'" stroke-width="2"/>'+
+   '<circle cx="32" cy="32" r="17.5" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1" stroke-dasharray="2 2"/>'+
+   '<text x="32" y="27" text-anchor="middle" font-size="12" font-weight="900" fill="'+cfg.a+'" font-family="Georgia">'+cfg.mark+'</text>'+
+   '<text x="32" y="41" text-anchor="middle" font-size="'+(k==='minor'?7.5:8.5)+'" font-weight="900" letter-spacing=".4" fill="#fff" stroke="#000" stroke-width=".8" paint-order="stroke" font-family="Arial">'+cfg.name+'</text>'+
+   '<ellipse cx="22" cy="13" rx="13" ry="5" fill="#fff" opacity=".27" transform="rotate(-28 22 13)"/>'+
+   '</svg>';
+ };
+}catch(e){console.warn('V56 jetons',e)}
 
-/* ---------- 2) LOGIQUE DU BONUS ROUE MYSTÈRE ---------- */
-const o=window.runHuff;
-window.runHuff=function(){
- window.__mys=null;window.__m62cnt=null;
- const R=o.apply(this,arguments);
- try{
-  const w=R.steps.find(s=>s.t==='wheel'&&s.chain),c=w&&w.chain[w.chain.length-1];
-  if(!c||c.res!=='mys')return R;
-  const sub=c.sub,rows=R.rows,n0=rows-3,rnd=n=>Math.floor(Math.random()*n),mans=sub==='mansion',
-   cp=F=>F.map(r=>r.slice()),JM=p=>typeof JMAP!=='undefined'&&JMAP[p];
-  window.__mys={n0,sub};
-  /* état de départ = dernier état avant les tours gratuits */
-  const pre=R.steps.filter(s=>s.t!=='spin'&&!(s.t==='hats'&&s.cells.length>=15&&s.cells.every(([r])=>r>=n0))),last=pre[pre.length-1];
-  pre.forEach(s=>{if(s.F)for(let r=n0;r<rows;r++)s.F[r]=[0,0,0,0,0]}); /* les 3 rangées du bas démarrent VIDES */
-  if(sub==='saw'){ /* SUPER MEGA ULTRA BUZZ SAW : 5 allers-retours par scie */
-   const i0=pre.findIndex(x=>x.t==='saw');
-   if(i0>=0){let Fs=null;for(let i=i0-1;i>=0;i--)if(pre[i].F){Fs=cp(pre[i].F);break}
-    if(!Fs)Fs=Array.from({length:rows},()=>[0,0,0,0,0]);
-    pre.forEach(x=>{if(x.t!=='saw')return;const [r,c]=x.from,cells=[],vis=j=>{Fs[r][j]=Math.min(4,Fs[r][j]+1);cells.push([r,j])};
-     for(let j=c;j<5;j++)vis(j);
-     for(let i=0;i<4;i++){for(let j=3;j>=0;j--)vis(j);for(let j=1;j<5;j++)vis(j)}
-     for(let j=3;j>=0;j--)vis(j);
-     x.cells=cells;x.passes=10;x.F=cp(Fs)})}
+/* 3) Les scies ne doivent plus hurler : petit son électrique feutré */
+try{
+ const H=window.V8&&window.V8.h;
+ if(H&&H.SND){
+  H.SND.sawcut=function(freq){
+   const A=H.ready();if(!A)return;
+   const t=A.currentTime,o=A.createOscillator(),o2=A.createOscillator(),g=A.createGain(),lp=A.createBiquadFilter();
+   o.type='triangle';o.frequency.setValueAtTime(115+Math.min(100,+freq||0)*.22,t);
+   o.frequency.exponentialRampToValueAtTime(190,t+.09);
+   o2.type='sine';o2.frequency.setValueAtTime(420,t);
+   lp.type='lowpass';lp.frequency.value=850;lp.Q.value=.5;
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+   o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(A.destination);
+   o.start(t);o2.start(t);o.stop(t+.15);o2.stop(t+.15);
+  };
+ }
+}catch(e){console.warn('V56 son scie',e)}
+
+/* 4) Trois scies diamant ou plus : le tout premier bonus devient la roue mystère */
+try{
+ const p=window.runHuff;
+ if(typeof p==='function'){
+  let src=p.toString();
+  const from="wr=pw(again?M.wheels[wt].filter(e=>['saw','mega','mansion'].includes(e[0])):M.wheels[wt])";
+  const direct="wr=(!again&&tier>=2)?'mys':pw(again?M.wheels[wt].filter(e=>['saw','mega','mansion'].includes(e[0])):M.wheels[wt])";
+  if(src.includes(from)){
+   src=src.replace(from,direct);
+   window.runHuff=(0,eval)('('+src+')');
+  }else if(src.includes("const wr=pw(M.wheel)")){
+   src=src.replace("const wr=pw(M.wheel)","const wr=tier>=2?'mys':pw(M.wheel)");
+   window.runHuff=(0,eval)('('+src+')');
   }
-  let F=cp(last.F);
-  if(mans){ /* MANOIR : chaque casque / scie de l'écran déclencheur devient une FORTERESSE */
-   const ms=pre.find(s=>s.t==='mansion');
-   if(ms){ms.cells.forEach(([r,k])=>{ms.F[r][k]=5;if(last.F!==ms.F)last.F[r][k]=5;F[r][k]=5})}
-  }
-  const out=pre.slice();
-  if(!mans){ /* SCIE / MEGA HAT : les meilleures maisons deviennent des forteresses (visibles pendant les tours) */
-   const all=[];F.forEach((row,r)=>row.forEach((l,k)=>{if(l&&l<5)all.push([r,k,l+Math.random()*.9])}));all.sort((a,b)=>b[2]-a[2]);
-   const nc=sub==='mega'?4:3,cells=all.slice(0,nc).map(([r,k])=>[r,k]);cells.forEach(([r,k])=>F[r][k]=5);
-   out.push({t:'hats',cells,F:cp(F),m62:1});
-  }
-  window.__m62cnt=out.filter(s=>s.t==='hats').length;window.__m62promo=!mans;
-  /* tours gratuits */
-  let left=6,extra=0,tx2=0;
-  const near=(r,c,ok,bot)=>{let d0=99,cand=[];for(let a=bot?n0:0;a<rows;a++)for(let b=0;b<5;b++)if(ok(F[a][b])){const d=Math.abs(a-r)+Math.abs(b-c);if(d<d0){d0=d;cand=[[a,b]]}else if(d===d0)cand.push([a,b])}return cand.length?cand[rnd(cand.length)]:null};
-  while(left>0){
-   left--;
-   const gg=Array.from({length:rows},()=>[]),hc=[],mv=[];let x2=0;
-   for(let r=0;r<rows;r++)for(let k=0;k<5;k++){
-    if(r<n0&&Math.random()<MYS_HELM){gg[r][k]=M.sa;hc.push([r,k])}else gg[r][k]=rnd(6) /* jamais de casque sur les 3 rangées du bas */
+ }
+}catch(e){console.warn('V56 bonus diamant',e)}
+
+/* 5) Jackpot plus gros mais nettement plus rares */
+try{
+ const L=MACH.find(m=>m.kind==='loup');
+ if(L){
+  Object.assign(L.jp,{mini:10,minor:30,major:100,jmega:500,ultra:2000});
+  const rare=[
+   [['saw',30],['mini',8],['up',18],['mega',20],['fs',22],['minor',1.8],['mansion',8],['major',.22],['jmega',.025]],
+   [['saw',23],['up',17],['mega',20],['minor',2.5],['fs',24],['major',.6],['mansion',17],['mini',3],['jmega',.05]],
+   [['saw',17],['mega',20],['minor',2.8],['mansion',22],['major',2],['fs',23],['jmega',.18],['mini',1.5],['ultra',.025],['mys',2.04]]
+  ];
+  L.wheels=rare;L.wheel=L.wheels[0];
+ }
+}catch(e){console.warn('V56 jackpots',e)}
+
+/* 6) Import audio robuste sur iPhone/Safari */
+try{
+ const fileInput=document.getElementById('mfile'),msg=document.getElementById('mpMsg');
+ if(fileInput){
+  fileInput.setAttribute('accept','audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac');
+  fileInput.onchange=async e=>{
+   const f=e.target.files&&e.target.files[0];if(!f)return;
+   if(!/^audio\//i.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name)){
+    msg.textContent='Choisis un fichier audio MP3, M4A, AAC, WAV ou OGG.';return;
    }
-   hc.forEach(([r,k])=>{
-    const lv=F[r][k];
-    if(mans){
-     if(lv<5){F[r][k]=5;return}
-     /* le casque est sur une forteresse : il file transformer une autre case */
-     const t=near(r,k,l=>l===0)||near(r,k,l=>l<5);
-     if(t){F[t[0]][t[1]]=5;mv.push({from:[r,k],to:t,lv:4})}else{} return}
-    if(lv<4){F[r][k]=lv+1;return}   /* maison normale : elle monte */
-    if(lv===4){F[r][k]=5;return}    /* PALAIS : le casque ne bouge pas, le palais devient une FORTERESSE */
-    {const t=near(r,k,l=>l===0,true);if(t){F[t[0]][t[1]]=1;mv.push({from:[r,k],to:t,lv:0});return}}
-    for(const L of [4,3,2,1,0]){const t=near(r,k,l=>l===L);if(t){F[t[0]][t[1]]++;mv.push({from:[r,k],to:t,lv:L});return}}
-    /* FORTERESSE sans rien à améliorer : rien ne se passe (pas de x2 dans le bonus mystère) */
-   });
-   if(hc.length>=3&&extra<8){left++;extra++}
-   tx2+=x2;
-   out.push({t:'spin',g:gg,hats:hc,mv,x2,F:cp(F),left});
-  }
-  /* prix */
-  const pz=l=>{if(l>=5)return pw(M.T[5]);const p=pw(M.T[l].filter(e=>e[0]<=[0,3,25,125,500][l]));return JM(p)?p:Math.round(p/1.5*1000)/1000};
-  R.F=F;R.prizes=F.map(row=>row.map(l=>l?pz(l):0));
-  R.mult=R.prizes.reduce((a,row)=>a+row.reduce((x,y)=>x+y,0),0);
-  R.x2=tx2/1.5;R.steps=out;
- }catch(e){console.error('V62',e)}
- return R};
-
-/* ---------- 3) FOND ÉMERAUDE (3 rangées du bas) + textes ---------- */
-const st=document.createElement('style');st.id='m62s';document.head.appendChild(st);
-const emerald='background-color:#0a8f5c!important;isolation:isolate;box-shadow:inset 0 0 10px #00ffb0aa,0 0 8px #0aa66b99!important;';
-let swap=null;
-const fix=()=>{
- const ch=document.getElementById('ch');
- if(!ch){if(swap){ART['🏰']=swap;swap=null}st.textContent='';return}
- if(!ch.dataset.m62){
-  ch.dataset.m62=window.__mys?'1':'0';
-  if(window.__mys){
-   const a=5*window.__mys.n0;
-   const sl='#ch[data-m62="1"]>div:nth-child(n+'+(a+1)+'):nth-child(-n+'+(a+15)+')';st.textContent=sl+'{'+emerald+'}'+sl+'[data-lv="0"]::before{opacity:.4}'+sl+'::before{content:"";position:absolute;inset:4px;border-radius:5px;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eafff4 0%,#3df0a0 11%,#0a8f5c 28%,#05402c 46%,#16c585 60%,#c4ffe6 72%,#0a7a50 86%,#04382a 100%);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px #0008}';
-   if(window.__mys.sub==='mansion'&&!swap){swap=ART['🏰'];ART['🏰']=ART.hs5}
-  }
+   try{
+    if(typeof stopOthers==='function')stopOthers();
+    if(typeof setMusic==='function')setMusic(false);
+    const url=URL.createObjectURL(f),a=new Audio();
+    a.preload='auto';a.loop=true;a.volume=(Number(document.getElementById('mpVol').value)||70)/100;
+    a.playsInline=true;a.src=url;
+    a.addEventListener('error',()=>{msg.textContent='Ce format audio ne peut pas être lu par Safari. Essaie un MP3 ou M4A.'},{once:true});
+    a.addEventListener('canplay',()=>{msg.textContent='Fichier prêt : '+f.name},{once:true});
+    window.fileAudio=a;
+    a.onended=()=>{if(!a.loop)URL.revokeObjectURL(url)};
+    await a.play();
+    fileAudio=a;
+    msg.textContent='♫ En lecture : '+f.name;
+   }catch(err){
+    msg.textContent='Lecture bloquée. Réessaie en MP3 ou M4A, puis appuie sur Lecture.';
+    console.warn('Import audio',err);
+   }
+  };
  }
- if(!window.__mys)return;
- const m=document.getElementById('chm');if(!m)return;
- const t=m.innerText||'';let n=null;
- if(window.__mys.sub==='saw'&&/aller/i.test(t))n='SUPER MEGA ULTRA BUZZ SAW : 5 allers-retours !';
- else if(/deviennent des PALACES/i.test(t))n='SUPER MEGA ULTRA MANOIR ! Chaque casque devient une '+NAME+' !';
- else if(/^Casque sur un palais/.test(t)||/undefined/.test(t))n='Casque sur une forteresse : il file améliorer la maison la plus proche !';
- else if(t==='Chaque casque marque sa case !'&&window.__m62cnt!=null){
-  window.__m62cnt--;
-  if(window.__m62cnt===0&&window.__m62promo){window.__m62promo=false;n='Des '+NAME+'S apparaissent sur les meilleures maisons !';try{banner('FORTERESSES IMPÉRIALES !')}catch(e){}}
- }
- if(n){m.innerHTML=artify(n)}
-};
-new MutationObserver(()=>{
- try{fix()}catch(e){}
- document.querySelectorAll('.c5l').forEach(e=>{if(!/Forteresse/.test(e.textContent))e.textContent='🏯 Forteresse impériale (roue mystère)';e.style.color='#3df0a0'});
-}).observe(document.body,{subtree:true,childList:true,characterData:true});
+ const vol=document.getElementById('mpVol');
+ if(vol){vol.addEventListener('input',()=>{if(window.fileAudio)window.fileAudio.volume=Number(vol.value)/100})}
+}catch(e){console.warn('V56 audio upload',e)}
+})();
+</script>
 
-/* ---------- 4) NOM DANS LES RÈGLES ET SUR LA ROUE ---------- */
-const r0=window.rules;
-window.rules=function(){let h=String(r0.apply(this,arguments));
- return h.replace(/🏯 CITADELLE<\/td><td colspan="3">[^<]*/,'🏯 '+NAME+'</td><td colspan="3">Niveau au-dessus du palais, impossible à obtenir autrement : uniquement dans le bonus de la ROUE MYSTÈRE. Elle ajoute 3 rangées de maisons sur fond émeraude, puis des forteresses apparaissent sur les meilleures maisons (3 avec BUZZ SAW, 4 avec MEGA HAT). Les 3 rangées du bas démarrent vides et se remplissent grâce aux casques qui se déplacent depuis les forteresses. Pendant les tours, les casques tombent plus souvent mais jamais sur les 3 rangées du bas. Un casque qui tombe sur un palais le transforme en forteresse ; un casque qui tombe sur une forteresse file améliorer la maison la plus proche. Avec le SUPER MEGA ULTRA MANOIR, chaque casque devient une forteresse impériale. Prix : jusqu’à x1000.')};
-const w0=window.wheelHTML;
-window.wheelHTML=function(){return String(w0.apply(this,arguments)).replace('>CITADELLE</text>','>FORTERESSE</text>').replace(/CITADELLE/g,NAME)};
-}catch(e){console.error('V62',e)}})();
+<style id="v57-wheel-polish">
+/* Roues bonus : finition casino joaillerie */
+.w55{filter:drop-shadow(0 13px 22px #000d) drop-shadow(0 0 10px #d5a94b55)!important}
+.w55r{border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 5px #f7d98a,inset 0 0 0 10px #28152d,inset 0 0 18px #000!important;background:radial-gradient(circle,#24142b 0 18%,#9a6a25 19% 23%,#26172b 24% 100%)!important}
+.w55r>svg:first-child{filter:contrast(1.13) saturate(1.25)}
+.w55s{filter:drop-shadow(0 2px 2px #000)!important;text-shadow:0 2px 3px #000,0 0 7px #000!important}
+.w55s img,.w55s svg{filter:drop-shadow(0 2px 2px #000)}
+.w55o{filter:drop-shadow(0 0 3px #ffe4a0)!important}
+.w55o circle:first-of-type{stroke-width:31!important}
+.w55p{filter:drop-shadow(0 3px 4px #000)!important}
+.w55t{font-weight:1000!important;letter-spacing:1.6px!important;text-shadow:0 2px 3px #000,0 0 12px currentColor!important}
+</style>
+<script id="v57-saw-and-diamond-fix">
+(()=>{
+ 'use strict';
+ // Son de scie : ronronnement mécanique grave, râpeux et pulsé, sans sifflement agressif.
+ const sawSound=(freq=180)=>{
+  const V=window.V8,A=V&&V.A;if(!A)return;
+  const t=A.currentTime,g=A.createGain(),lp=A.createBiquadFilter(),bp=A.createBiquadFilter();
+  const o1=A.createOscillator(),o2=A.createOscillator(),lfo=A.createOscillator(),lg=A.createGain();
+  lp.type='lowpass';lp.frequency.setValueAtTime(1450,t);lp.Q.value=.7;
+  bp.type='bandpass';bp.frequency.value=620;bp.Q.value=.65;
+  o1.type='sawtooth';o2.type='triangle';o1.frequency.setValueAtTime(72,t);o1.frequency.exponentialRampToValueAtTime(138+Math.min(260,Math.abs(+freq||0))*.16,t+.11);
+  o2.frequency.setValueAtTime(74,t);o2.frequency.exponentialRampToValueAtTime(144+Math.min(260,Math.abs(+freq||0))*.16,t+.11);
+  lfo.frequency.value=27;lfo.connect(lg);lg.gain.value=.22;lg.connect(g.gain);
+  o1.connect(lp);o2.connect(lp);lp.connect(bp);bp.connect(g);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.052,t+.025);g.gain.setTargetAtTime(.034,t+.05,.08);g.gain.setTargetAtTime(.0001,t+.32,.055);g.connect(V.dry||A.destination);
+  [o1,o2,lfo].forEach(o=>o.start(t));[o1,o2,lfo].forEach(o=>o.stop(t+.55));
+ };
+ try{
+  const H=window.V8&&window.V8.h;if(H&&H.SND)H.SND.sawcut=sawSound;
+  const oldNote=window.note;if(typeof oldNote==='function')window.note=function(f,d,v,type){if(type==='sawtooth'&&d===.14){sawSound(f);return}return oldNote.apply(this,arguments)};
+  const oldPop=window.__pop;if(typeof oldPop==='function')window.__pop=function(kind,c){if(kind==='saw'){sawSound(190);return}return oldPop.apply(this,arguments)};
+ }catch(e){console.warn('V57 son scie',e)}
+ // Le premier déclenchement de la roue au niveau diamant donne directement la roue mystère.
+ try{
+  let fn=window.runHuff;
+  if(typeof fn==='function'){
+   let src=fn.toString();
+   const re=/wr\s*=\s*pw\(again\s*\?\s*M\.wheels\[wt\]\.filter\(e=>\['saw','mega','mansion'\]\.includes\(e\[0\]\)\)\s*:\s*M\.wheels\[wt\]\)/;
+   if(re.test(src)){
+    src=src.replace(re,"wr=(!again&&tier>=2)?'mys':pw(again?M.wheels[wt].filter(e=>['saw','mega','mansion'].includes(e[0])):M.wheels[wt])");
+    window.runHuff=(0,eval)('('+src+')');
+   }
+  }
+ }catch(e){console.warn('V57 bonus diamant',e)}
+ // Harmonise les couleurs de la roue bonus en fonction du rang.
+ try{
+  const old=window.wheelHTML;
+  if(typeof old==='function')window.wheelHTML=function(labels,id,cols,sz){
+   const out=old.apply(this,arguments);
+   if(id!=='hw')return out;
+   const root=document.createElement('div');root.innerHTML=out;
+   const svg=root.querySelector('.w55r>svg');
+   if(svg){
+    const palette=[['#a51f42','#ed5367','#591326'],['#98601b','#f4c65e','#51300d'],['#145c8b','#43b9e8','#102b55']][Math.max(0,Math.min(2,window.__wt||0))];
+    const paths=svg.querySelectorAll('path');paths.forEach((p,i)=>{if(i%2===0){p.setAttribute('fill',palette[i/2%3]);p.setAttribute('stroke','#ffe6a0');p.setAttribute('stroke-width','2.8')}});
+    const defs=svg.querySelector('defs');if(defs){const g=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');g.id='v57metal';g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1');[['0','#fff0b0'],['.35',palette[1]],['.7',palette[0]],['1','#241225']].forEach(([o,c])=>{const s=document.createElementNS('http://www.w3.org/2000/svg','stop');s.setAttribute('offset',o);s.setAttribute('stop-color',c);g.appendChild(s)});defs.appendChild(g)}
+   }
+   const hub=root.querySelector('.w55o circle[ r="35"]');if(hub){hub.setAttribute('stroke','#fff0b5');hub.setAttribute('stroke-width','4')}
+   return root.innerHTML;
+  };
+ }catch(e){console.warn('V57 roue',e)}
+})();
+</script>
+
+<script id="v58-mystery-wheel-upgrade">
+(()=>{
+ 'use strict';
+ const M=MACH.find(x=>x.kind==='loup');
+ // Le symbole mystère garde exactement 2 % de probabilité sur la roue diamant.
+ if(M&&M.wheels&&M.wheels[2]){
+  const w=M.wheels[2].filter(e=>e[0]!=='mys').map(e=>e.slice());
+  const sum=w.reduce((a,e)=>a+(+e[1]||0),0);
+  w.push(['mys',sum/49]);
+  M.wheels[2]=w;
+ }
+ // Prépare le niveau de maison ultime, uniquement déclenché par le manoir de la roue mystère.
+ if(M&&M.T){
+  M.T[5]=(M.T[4]||[]).map(e=>[e[0]*2,e[1],...e.slice(2)]);
+ }
+ try{
+  let src=window.runHuff.toString();
+  // Annule toute ancienne règle qui forçait systématiquement le mystère en diamant.
+  src=src.replace(/wr\s*=\s*\(!again&&tier>=2\)\s*\?\s*'mys'\s*:\s*pw\(([^;]+)\)/g,'wr=pw($1)');
+  // Le tirage du mystère marque le bonus pour différencier le manoir ultime.
+  if(!/mystery\s*=\s*false/.test(src))src=src.replace(/let\s+again\s*=\s*false/,'let again=false,mystery=false');
+  src=src.replace(/if\(wr==='mys'\)\s*\{\s*wr=pw\(/g,"if(wr==='mys'){mystery=true;wr=pw(");
+  // Le résultat mystère MANOIR construit le niveau 5, au-dessus du palais.
+  src=src.replace(/F\[r\]\[c\]=4;cells\.push\(\[r,c\]\)/g,'F[r][c]=mystery?5:4;cells.push([r,c])');
+  src=src.replace(/Math\.min\(4,F\[r\]\[c\]\+1\)/g,'Math.min(mystery?5:4,F[r][c]+1)');
+  src=src.replace(/\[0,3,15,50,250\]\[l\]/g,'[0,3,15,50,250,1000][l]');
+  // Après le manoir mystère, les nouveaux casques renforcent aussi le niveau ultime.
+  src=src.replace(/if\(mans\)\{F\[r\]\[c\]=4;return\}/g,'if(mans){F[r][c]=mystery?5:4;return}');
+  window.runHuff=(0,eval)('('+src+')');
+ }catch(e){console.warn('V58 moteur bonus',e)}
+ // Noms exacts des trois récompenses de la roue mystère.
+ try{
+  if(window.__N){window.__N.hat=()=> 'SUPER MEGA ULTRA GIGA HAT';window.__N.saw=()=> 'SUPER MEGA ULTRA GIGA BUZZ SAW'}
+  let hs=window.huffChain.toString();
+  hs=hs.replace(/SN\[c\.tier\]/g,"'SUPER MEGA ULTRA GIGA BUZZ SAW'")
+       .replace(/HN\[c\.tier\]/g,"'SUPER MEGA ULTRA GIGA HAT'")
+       .replace(/:'MANOIR'/g,":'SUPER MEGA ULTRA MANOIR'")
+       .replace('ROUE MYSTÈRE ! SCIE, MEGA HAT ou MANOIR','ROUE MYSTÈRE : GIGA HAT / GIGA BUZZ SAW / GIGA MANOIR');
+  hs=hs.replace('M2.wheel=L3;w.innerHTML=', 'M2.wheel=L3;window.__mysteryWheel=true;w.innerHTML=')
+       .replace('M2.wheel=full;fin=c.sub','M2.wheel=full;window.__mysteryWheel=false;fin=c.sub');
+  window.huffChain=(0,eval)('('+hs+')');
+ }catch(e){console.warn('V58 noms roue mystère',e)}
+ // Libellés visibles sur les trois secteurs de la seconde roue.
+ try{
+  const oldWheel=window.wheelHTML;
+  window.wheelHTML=function(labels,id,cols,sz){
+   let out=oldWheel.apply(this,arguments);
+   if(id==='hw'&&window.__mysteryWheel){
+    const root=document.createElement('div');root.innerHTML=out;
+    const names=['GIGA BUZZ SAW','GIGA HAT','GIGA MANOIR'];
+    root.querySelectorAll('.w55s').forEach((el,i)=>{
+     const b=document.createElement('b');b.className='v58MysteryLabel';b.textContent=names[i%3];el.appendChild(b);
+    });
+    out=root.innerHTML;
+   }
+   return out;
+  };
+ }catch(e){console.warn('V58 labels mystère',e)}
+ // Visuel du niveau supérieur au palais.
+ try{
+  ART.hs5=`<defs><linearGradient id="gigaGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8c5"/><stop offset=".38" stop-color="#ffd447"/><stop offset=".72" stop-color="#b87908"/><stop offset="1" stop-color="#fff0a0"/></linearGradient><linearGradient id="gigaBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff8ff"/><stop offset="1" stop-color="#2875c9"/></linearGradient></defs><ellipse cx="32" cy="59" rx="29" ry="3" fill="#000" opacity=".35"/><path d="M4 28L11 12 18 28 25 8 32 25 39 8 46 28 53 12 60 29V57H4Z" fill="url(#gigaGold)" stroke="#704300" stroke-width="2.5"/><path d="M11 31h42v25H11z" fill="url(#gigaBlue)" stroke="#62420b" stroke-width="2.5"/><path d="M17 31V21h9v10M38 31V21h9v10" fill="#fff0a0" stroke="#704300" stroke-width="2"/><path d="M25 56V43a7 7 0 0 1 14 0v13z" fill="#25134a" stroke="#ffd36b" stroke-width="2.5"/><path d="M3 28h58M8 57h48" stroke="#fff4b0" stroke-width="2"/><path d="M32 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff4a8" stroke="#9b6500" stroke-width="1.5"/>`;
+  PH[5]={n:'GIGA PALAIS',d:['#fff0a0','#f4c84e','#276bb8']};
+  JMAP[500]='jmega';JMAP[2000]='ultra';
+  const oldDebris=window.debris;
+  window.debris=function(ch,cell,lv){
+   if(lv!==5)return oldDebris.apply(this,arguments);
+   const cx=cell.offsetLeft+cell.offsetWidth/2,cy=cell.offsetTop+cell.offsetHeight/2,P=PH[5];
+   for(let i=0;i<15;i++){const e=document.createElement('i');e.style.cssText='position:absolute;z-index:6;pointer-events:none;left:'+cx+'px;top:'+cy+'px;width:'+(10+i%4*3)+'px;height:'+(5+i%3*3)+'px;background:'+P.d[i%3]+';box-shadow:0 0 9px #ffe58a';ch.appendChild(e);const dx=55+Math.random()*180,dy=(Math.random()-.5)*120;e.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(700deg)',opacity:0}],{duration:900+Math.random()*500}).finished.then(()=>e.remove())}
+  };
+  let blow=window.huffBlow.toString();
+  blow=blow.replace('for(let lv=1;lv<=4;lv++)','for(let lv=1;lv<=5;lv++)').replace('if(lv===4){ch.classList.remove','if(lv>=4){ch.classList.remove');
+  window.huffBlow=(0,eval)('('+blow+')');
+ }catch(e){console.warn('V58 niveau giga palais',e)}
+})();
+</script>
+<style id="v58-mystery-style">
+.v58MysteryLabel{display:block;max-width:76px;margin-top:3px;padding:2px 3px;border:1px solid #ffe7a0;border-radius:5px;background:linear-gradient(135deg,#26133b,#090711);color:#fff2b5;font:bold 7px/1.1 Arial,sans-serif;letter-spacing:.25px;text-align:center;text-shadow:0 1px 3px #000;box-shadow:0 1px 5px #000b}
+.w55s:has(.v58MysteryLabel){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+</style>
+
+<!-- V64 : correctif appliqué APRÈS la déclaration réelle de la roue mystère -->
+<script id="v64-mystery-wheel-final-fix">
+(()=>{
+ 'use strict';
+ try{
+  const old=window.huffChain;
+  if(typeof old!=='function') throw new Error('La fonction de roue du loup est introuvable');
+  let code=old.toString();
+  const anchor="if(c.res==='mys'){const full=M2.wheel;";
+  if(!code.includes(anchor)) throw new Error('Le passage de la roue mystère est introuvable');
+  code=code.replace(anchor,
+   "if(c.res==='mys'){const full=M2.wheel;const mysteryOptions=['saw','mega','mansion'];if(!mysteryOptions.includes(c.sub))c.sub=mysteryOptions[Math.floor(Math.random()*mysteryOptions.length)];"
+  );
+  window.huffChain=(0,eval)('('+code+')');
+  console.info('V64 : roue mystère prête');
+ }catch(err){console.error('V64 roue mystère',err);}
+})();
+</script>
+
+
+
+<!-- ROYAL CASINO V65 — optimisation console / PS5, sans modification des règles -->
+<style id="royal-ps5-performance">
+/* Profil console : on conserve les éléments de jeu et on coupe surtout les couches décoratives permanentes. */
+html.royal-console-lite #stars,
+html.royal-console-lite .beam,
+html.royal-console-lite #la,
+html.royal-console-lite .rays,
+html.royal-console-lite .amb,
+html.royal-console-lite #ledfloor{display:none!important}
+html.royal-console-lite body:after{display:none!important}
+html.royal-console-lite .bulbs{animation:none!important;filter:none!important;box-shadow:none!important}
+html.royal-console-lite .panel:after,
+html.royal-console-lite .reels:before,
+html.royal-console-lite .reels:after{display:none!important;animation:none!important}
+html.royal-console-lite .panel,
+html.royal-console-lite .gamecard,
+html.royal-console-lite header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.royal-console-lite .panel{box-shadow:0 10px 24px #0009,inset 0 1px #fff2!important}
+html.royal-console-lite .gamecard{box-shadow:0 8px 18px #0008,inset 0 1px #fff2!important}
+html.royal-console-lite .slot-machine{filter:none!important;box-shadow:0 0 0 3px #6b421d,0 12px 28px #000b,inset 0 0 28px #000!important}
+html.royal-console-lite .wheel-wrap,
+html.royal-console-lite .w55,
+html.royal-console-lite .tk,
+html.royal-console-lite .dealerBox .dlr{filter:none!important}
+html.royal-console-lite .blackjack-table{box-shadow:inset 0 0 0 3px #d8b15d,inset 0 0 32px #001c12,0 10px 24px #0009!important}
+html.royal-console-lite .brand,
+html.royal-console-lite h1,
+html.royal-console-lite .section-title,
+html.royal-console-lite .gameicon{filter:none!important}
+html.royal-console-lite h1,
+html.royal-console-lite .bjneon{animation:none!important}
+html.royal-console-lite .bjled,
+html.royal-console-lite .rg:before,
+html.royal-console-lite .v8pulse,
+html.royal-console-lite .fshw{animation:none!important}
+html.royal-console-lite .rg:before{display:none!important}
+html.royal-console-lite .spc .sy{animation:none!important}
+html.royal-console-lite .goldbtn:after{display:none!important;animation:none!important}
+html.royal-console-lite .reel.spin{filter:none!important}
+/* Le mouvement des rouleaux, cartes, roue, leviers et animations de bonus reste actif. */
+@media(prefers-reduced-motion:reduce){
+ html.royal-console-lite .screen{animation:none!important}
+}
+</style>
+<script id="royal-ps5-performance-init">
+(()=>{
+ 'use strict';
+ const ua=navigator.userAgent||'';
+ const isPlayStation=/PlayStation/i.test(ua);
+ const cores=Number(navigator.hardwareConcurrency)||0;
+ const memory=Number(navigator.deviceMemory)||0;
+ const lowPower=isPlayStation||(cores>0&&cores<=4)||(memory>0&&memory<=4);
+ if(!lowPower)return;
+ document.documentElement.classList.add('royal-console-lite');
+ window.__ROYAL_PERF_PROFILE={tier:'balanced',playStation:isPlayStation,cores:cores||null,memory:memory||null};
+ /* Les pluies de pièces sont décoratives : limiter leur nombre, sans toucher aux gains. */
+ if(typeof window.coinRain==='function'&&!window.__royalCoinRainCapped){
+  const original=window.coinRain;
+  window.coinRain=function(n){return original(Math.min(40,Math.max(0,Number(n)||0)))};
+  window.__royalCoinRainCapped=true;
+ }
+ console.info('ROYAL CASINO : profil graphique équilibré activé',window.__ROYAL_PERF_PROFILE);
+})();
 </script>
 
