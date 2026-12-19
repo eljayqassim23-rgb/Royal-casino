@@ -2858,3 +2858,63 @@ document.addEventListener('visibilitychange',tg);
 setInterval(()=>{document.querySelectorAll('body>.confetti,body>.fly').forEach(f=>{try{if(!f.getAnimations().length)f.remove()}catch(e){}})},6000);
 }catch(e){console.error('perf-ultra',e)}})();
 </script>
+
+<style id="perf-console">
+/* ===== MODE PS5 : le plus léger possible pendant que les rouleaux tournent ===== */
+/* Symboles "de remplissage" (ceux qui défilent) : on ne dessine pas leur SVG, juste une pastille.
+   Les 3 premiers (anciens) et les 3 derniers (résultat) gardent leur beau dessin. */
+.rc .strip>div:not(:nth-child(-n+3)):not(:nth-last-child(-n+3)) svg.sy>*{display:none!important}
+.rc .strip>div:not(:nth-child(-n+3)):not(:nth-last-child(-n+3)) svg.sy{
+ background:radial-gradient(circle,#ffd36bcc 0 34%,#c8861f66 52%,transparent 68%)}
+/* Plus de scies qui tournent en boucle sauf sur les gains */
+.rot{animation:none!important}
+.rc .strip div.win .rot{animation:rot 1.6s linear infinite!important}
+.rc .spc .sy{animation:none!important}
+/* Plus de néons clignotants / LED qui bougent */
+h1,.bjneon{animation:none!important}
+.bjled,.rg::before,.bulbs,.panel:after,.reels:before,.reels:after{animation:none!important}
+.w55o .b0,.w55o .b1{animation:none!important}
+/* Textes lumineux dans la machine : sans flou */
+.slot-machine *{text-shadow:none!important}
+</style>
+
+<script id="test-son">
+(()=>{try{
+const b=document.createElement('button');b.textContent='🔊 Test son';
+b.style.cssText='position:fixed;left:8px;bottom:10px;z-index:80;padding:8px 12px;border-radius:20px;border:1px solid #ffe08a;background:#171321;color:#ffe08a;font:bold 13px Arial;opacity:.85';
+const say=m=>{try{toast(m)}catch(e){alert(m)}};
+b.onclick=async()=>{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){say('Ce navigateur ne gère pas Web Audio : le jeu ne peut pas faire de son ici.');return}
+ try{const A=new AC();await A.resume();const o=A.createOscillator(),g=A.createGain();g.gain.value=.3;o.frequency.value=660;o.connect(g).connect(A.destination);o.start();o.stop(A.currentTime+.4);
+  say('Web Audio OK (état : '+A.state+'). Tu as entendu un bip ? Si non, le navigateur ou la console bloque le son.')}
+ catch(e){say('Web Audio plante : '+(e&&e.message||e))}};
+document.body.appendChild(b);
+}catch(e){console.error(e)}})();
+</script>
+
+<script id="jackpots-fix">
+(()=>{try{
+/* Les maisons "MINI/MINOR/MAJOR/MEGA/ULTRA" du bonus Loup payaient leur ancienne valeur (x5/x15/x50/x250/x1000)
+   alors que l'échelle affichée montre M.jp. On aligne le gain sur l'échelle affichée. */
+const o=window.runHuff;if(typeof o!=='function')return;
+window.runHuff=function(M){
+ const R=o.apply(this,arguments);
+ try{
+  if(!M||M.kind!=='loup'||!M.jp||!R||!Array.isArray(R.prizes))return R;
+  if(R.steps&&R.steps.some(s=>s&&s.t==='jack'))return R;
+  const J=M.jp;
+  const map=p=>{
+   if(!(p>0))return p;
+   if(p>=1000&&J.ultra)return J.ultra;
+   if(p>=250&&J.jmega)return J.jmega;
+   if(p>=50&&J.major)return J.major;
+   if(p>=15&&J.minor)return J.minor;
+   if(p>=5&&J.mini)return J.mini;
+   return p};
+  R.prizes=R.prizes.map(row=>row.map(map));
+  R.mult=R.prizes.reduce((a,row)=>a+row.reduce((x,y)=>x+(y||0),0),0);
+ }catch(e){console.error('jackpots-fix',e)}
+ return R};
+}catch(e){console.error('jackpots-fix',e)}})();
+</script>
