@@ -3026,18 +3026,31 @@ const J=M.jp;Object.assign(JMAP,{[J.mini]:'mini',[J.minor]:'minor',[J.major]:'ma
 const CP={mini:['#9fd8ff','#1b6aa5','#0b3358'],minor:['#9ff5d8','#16a085','#07493c'],major:['#ffa8cf','#c2185b','#58082a'],jmega:['#fff0a0','#d98e00','#6a3f00'],ultra:['#ffa5a5','#d11a2a','#560812']};
 const LB={mini:['MINI',12],minor:['MINOR',10.5],major:['MAJOR',10.5],jmega:['MEGA',12],ultra:['ULTRA',10.5]};
 let cn=0;
-function chip(c,label,sz,fs,star,flat){const id='jt'+(++cn);let e='';
- for(let i=0;i<8;i++)e+='<rect x="28.5" y="2.4" width="7" height="10.5" rx="1.5" transform="rotate('+(i*45)+' 32 32)" fill="#fff" stroke="'+c[2]+'" stroke-opacity=".5" stroke-width=".7"/>';
- const A=flat?c[1]:'url(#'+id+'a)',B=flat?c[0]:'url(#'+id+'b)';
- const defs=flat?'':'<defs><radialGradient id="'+id+'a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient><radialGradient id="'+id+'b" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></radialGradient></defs>';
- return '<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="display:block;margin:auto;filter:drop-shadow(0 3px 3px #000a)">'+defs
- +'<circle cx="32" cy="32" r="30" fill="'+A+'" stroke="'+c[2]+'" stroke-width="2"/>'+e
- +'<circle cx="32" cy="32" r="21" fill="'+B+'" stroke="#fff" stroke-width="1.8"/><circle cx="32" cy="32" r="17.5" fill="none" stroke="'+c[2]+'" stroke-width="1" stroke-dasharray="2 2.2" opacity=".75"/>'
- +(star?'<text x="32" y="26" font-size="9" text-anchor="middle" fill="#ffe36b" stroke="'+c[2]+'" stroke-width=".9" paint-order="stroke">★</text>':'')
- +'<text x="32" y="'+(star?38.5:37+fs/6)+'" font-size="'+fs+'" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" fill="#fff" stroke="'+c[2]+'" stroke-width="2.8" paint-order="stroke">'+label+'</text>'
- +'<path d="M14 22A20 20 0 0 1 30 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>'}
-window.jcoin=function(k,sz){const c=CP[k],l=LB[k];if(!c)return'';return chip(c,l[0],sz||40,l[1],k==='jmega'||k==='ultra')};
-window.VCOIN=chip(['#ff9a9a','#d11a2a','#560812'],'€',30,19,false,true);
+function chip(k,sz){const c=CP[k],L=LB[k],id='jt'+(++cn),big=sz>=36,hot=(k==='major'||k==='jmega'||k==='ultra');
+ let seg='';for(let i=0;i<12;i++)seg+='<rect x="29" y="2.3" width="6" height="9" rx="1.6" transform="rotate('+(i*30)+' 32 32)" fill="'+(i%2?c[0]:'#fff')+'" stroke="'+c[2]+'" stroke-width=".8"/>';
+ const TW={mini:28,minor:33,major:33,jmega:29,ultra:31}[k];
+ let ico='';
+ if(big){
+  if(k==='mini'||k==='minor')ico='<polygon points="24,18 28,12.5 36,12.5 40,18 32,29" fill="url(#'+id+'m)" stroke="'+c[2]+'" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 18H40M28 12.5L32 18L36 12.5M32 18V29" stroke="'+c[2]+'" stroke-width=".8" fill="none" opacity=".7"/>';
+  else if(k==='major'){let pt=[];for(let i=0;i<10;i++){const r=i%2?4.2:9.5,an=-Math.PI/2+i*Math.PI/5;pt.push((32+r*Math.cos(an)).toFixed(1)+','+(20.5+r*Math.sin(an)).toFixed(1))}ico='<polygon points="'+pt.join(' ')+'" fill="url(#'+id+'m)" stroke="'+c[2]+'" stroke-width="1.3" stroke-linejoin="round"/>'}
+  else ico='<path d="M22 28L22.5 14L28 20L32 11.5L36 20L41.5 14L42 28Z" fill="url(#'+id+'m)" stroke="'+c[2]+'" stroke-width="1.4" stroke-linejoin="round"/><circle cx="32" cy="11.5" r="1.8" fill="#fff" stroke="'+c[2]+'" stroke-width=".8"/><circle cx="22.3" cy="14" r="1.5" fill="#fff" stroke="'+c[2]+'" stroke-width=".8"/><circle cx="41.7" cy="14" r="1.5" fill="#fff" stroke="'+c[2]+'" stroke-width=".8"/>'}
+ const ty=big?42:37,fs=big?11.5:12.5;
+ const glow=hot?'drop-shadow(0 0 6px '+c[1]+')':'';
+ return '<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="display:block;margin:auto;overflow:visible;filter:drop-shadow(0 3px 3px #000a) '+glow+'">'
+ +'<defs><radialGradient id="'+id+'a" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".5" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient>'
+ +'<linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".3" stop-color="#f2c445"/><stop offset=".55" stop-color="#9a6410"/><stop offset=".8" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8771a"/></linearGradient>'
+ +'<linearGradient id="'+id+'m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffd04a"/><stop offset="1" stop-color="#b87000"/></linearGradient></defs>'
+ +'<circle cx="32" cy="32" r="30.5" fill="url(#'+id+'a)" stroke="'+c[2]+'" stroke-width="1.6"/>'+seg
+ +'<circle cx="32" cy="32" r="23" fill="url(#'+id+'g)" stroke="'+c[2]+'" stroke-width="1"/>'
+ +'<circle cx="32" cy="32" r="20.2" fill="url(#'+id+'a)" stroke="'+c[2]+'" stroke-width="1"/>'
+ +'<circle cx="32" cy="32" r="17.2" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" stroke-dasharray="1.6 2"/>'
+ +ico
+ +'<text x="32" y="'+ty+'" font-size="'+fs+'" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" textLength="'+TW+'" lengthAdjust="spacingAndGlyphs" fill="'+c[2]+'" stroke="'+c[2]+'" stroke-width="3.2" stroke-linejoin="round">'+L[0]+'</text>'
+ +'<text x="32" y="'+ty+'" font-size="'+fs+'" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" textLength="'+TW+'" lengthAdjust="spacingAndGlyphs" fill="#fff">'+L[0]+'</text>'
+ +'<path d="M12.5 23A21 21 0 0 1 30 10.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".75"/>'
+ +'<path d="M51 9l1.4 3.4 3.4 1.4-3.4 1.4L51 18.6l-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff" opacity=".95"/></svg>'}
+window.jcoin=function(k,sz){if(!CP[k])return'';return chip(k,sz||40)};
+/* pièces € des cases : on garde la pièce d'or d'origine (VCOIN défini plus haut, non modifié) */
 /* 3) bonus du loup : jackpot = nom du jeton (pas le montant) + cagnotte du bonus écrite sous le tableau */
 patchFn('huffBlow',[
  [`chn.textContent='';`,`chn.textContent='CAGNOTTE DU BONUS : '+fmt(0);`],
