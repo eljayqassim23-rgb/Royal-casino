@@ -344,7 +344,7 @@ function runHuff(M,g){const F=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],steps=[],sna
   else{fs=false;mult=M.jp[wr];steps.push({t:'jack',name:wr,mult})}}
  let prizes=null;
  if(fs){let left=6,extra=0;while(left>0){left--;const gg=[[],[],[]],hc=[];for(let r=0;r<3;r++)for(let c=0;c<5;c++){if(Math.random()<.09){gg[r][c]=M.sa;hc.push([r,c]);up(r,c)}else gg[r][c]=rnd(6)}
-   if(hc.length>=3&&extra<8){left++;extra++}steps.push({t:'spin',g:gg,hats:hc,F:snap(),left})}
+   if(hc.length>=3&&extra<999){left++;extra++}steps.push({t:'spin',g:gg,hats:hc,F:snap(),left})}
   prizes=F.map(row=>row.map(l=>l?pw(M.T[l].filter(e=>e[0]<=[0,3,15,50,250][l])):0));prizes.forEach(r=>r.forEach(p=>mult+=p))}
  return{steps,F,prizes,mult}}
 function runBass(M,n,nl){let left=n,meter=0,stage=0,mult=1,lines=0,coll=0;const steps=[],pv=()=>pw(M.mv.map((v,i)=>[v,M.mw[i]]));
@@ -448,7 +448,7 @@ async function spinNow(){
   if(w>=total*10){coinRain(50);banner('BIG WIN ! +'+fmt(w));const sm=document.querySelector('.slot-machine');sm.classList.remove('shake');void sm.offsetWidth;sm.classList.add('shake')}else if(w&&!free)banner('+'+fmt(w));
   showWins(r.wins);if(w)await wait(free?1200:1800);
   if(M.kind==='royal'&&r.sw>=3){banner('BONUS ! '+M.sp[2]);await wait(1500);sum+=await playBonus(M,total)}
-  if(M.kind==='loup'&&(r.hn>=6||r.sw>=3)){banner(r.sw>=3?'LES SCIES ! 🪚':'LES CASQUES ! ⛑️');await wait(1500);sum+=await playHuff(M,g,total)}
+  if(M.kind==='loup'&&(r.hn>=6||r.sw>=3)){banner(r.sw>=3?'BONUS SAW ! 🪚':'LES CASQUES ! ⛑️');await wait(1500);sum+=await playHuff(M,g,total)}
   if(M.kind==='fish'&&r.sc>=3){sum+=await playBass(M,r.sc,lb,nl,total)}
   if(M.kind==='royal'&&r.sc>=3){const add=FSN[r.sc-3];fs=Math.min(60,fs+add);banner((free?'RE':'')+'TOURS GRATUITS ! +'+add);await wait(1800)}first=false}while(fs>0);
  $('fsBar').textContent=sum?'TOTAL DU TIRAGE : +'+fmt(sum)+' (mise '+fmt(total)+')':'';busy=false;$('spinSlots').disabled=false;
@@ -472,7 +472,7 @@ async function spinW(d,id,i,n){const a=360/n;d.querySelector('#'+id).style.trans
 async function playBonus(M,total){const B=M.bonus,pr=v=>__W(total*v),n=B.v.length;
  const d=modal('<h3>ROUE DE LA FORTUNE</h3>'+wheelHTML(B.v.map(x=>'x'+x),'bw',['#8a1c7c','#1b6aa5','#c26a00','#1a7a3a'])+'<button class="goldbtn" id="bgo">TOURNER LA ROUE</button><div class="result" id="bres"></div>');
  await new Promise(r=>d.querySelector('#bgo').onclick=r);d.querySelector('#bgo').remove();const i=Math.floor(Math.random()*n);await spinW(d,'bw',i,n);return finishBonus(d,pr(B.v[i]),d.querySelector('#bres'))}
-async function playHuff(M,g,total){const R=runHuff(M,g),L=['','🌾','🪵','🧱','🏰'],NM={saw:'SCIE',mega:'MÉGA CASQUE',mansion:'MANOIR',fs:'TOURS GRATUITS',mini:'MINI JACKPOT',minor:'MINOR JACKPOT',major:'MAJOR JACKPOT',grand:'GRAND JACKPOT'},TN=['','SUPER ','ULTRA '],WL=['SCIE','MÉGA CASQUE','MANOIR','TOURS GRATUITS','MINI','MINOR','MAJOR','GRAND'];
+async function playHuff(M,g,total){const R=runHuff(M,g),L=['','🌾','🪵','🧱','🏰'],NM={saw:'BONUS SAW',mega:'MÉGA CASQUE',mansion:'MANOIR',fs:'TOURS GRATUITS',mini:'MINI JACKPOT',minor:'MINOR JACKPOT',major:'MAJOR JACKPOT',grand:'GRAND JACKPOT'},TN=['','SUPER ','ULTRA '],WL=['BONUS SAW','MÉGA CASQUE','MANOIR','TOURS GRATUITS','MINI','MINOR','MAJOR','GRAND'];
  const d=modal('<h3>CHANTIER DU LOUP</h3><div id="ch" style="position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0;padding:8px;border-radius:12px;background:linear-gradient(#78c8ff,#d8f4ff 62%,#5fae45 62%);box-shadow:inset 0 0 18px #0006"></div><div class="result" id="chm"></div><div id="chn" style="font:bold 18px Arial;color:#ffe86a;text-shadow:0 2px 4px #000"></div>');
  const ch=d.querySelector('#ch'),m=d.querySelector('#chm'),cs=[],tx=e=>Object.defineProperty(e,'textContent',{set(v){e.innerHTML=artify(v)},get(){return ''}}),Z=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];let pv=Z;
  for(let i=0;i<15;i++){const e=document.createElement('div');tx(e);e.style.cssText='height:64px;border:2px dashed #fff9;border-radius:8px;display:grid;place-items:center;font-size:36px;line-height:1;position:relative';ch.appendChild(e);cs.push(e)}tx(m);
@@ -757,7 +757,7 @@ function ladder(total,v){return '<div class="jl">'+Object.keys(JNAME).map(k=>'<d
 // 4) Roue : segments, séparateurs, ampoules, flèche qui claque
 function wheelHTML(labels,id,cols,sz){sz=sz||280;let pre='';
  if(id==='hw'){const L=MACH[1],tot=(Number($('slotBet').value)||0)*(Number($('lineSel').value)||1),
-  NMW={saw:'SCIE',mega:'MÉGA<br>CASQUE',mansion:'MANOIR',fs:'TOURS<br>GRATUITS'},WC={saw:'#6b7280',mega:'#c26a00',mansion:'#8a1c7c',fs:'#1a7a3a'};
+  NMW={saw:'BONUS SAW',mega:'MÉGA<br>CASQUE',mansion:'MANOIR',fs:'TOURS<br>GRATUITS'},WC={saw:'#6b7280',mega:'#c26a00',mansion:'#8a1c7c',fs:'#1a7a3a'};
   labels=L.wheel.map(x=>JNAME[x[0]]?'<b style="color:#ffe86a">'+JNAME[x[0]]+'</b><br>x'+L.jp[x[0]]:NMW[x[0]]);
   cols=L.wheel.map(x=>JCOL[x[0]]||WC[x[0]]);pre=ladder(tot,L.jp);sz=290}
  const n=labels.length,a=360/n,R=sz*.355;
@@ -1224,7 +1224,7 @@ window.__pickSz=(tier,rows)=>pw([[[[2,2,50],[2,3,30],[3,3,20]],[[2,3,15],[3,3,30
    hc.forEach(([r,c])=>{if(mans){F[r][c]=4;return}if(F[r][c]<4){up(r,c);return}let best=null,bl=0;
     for(const lv of [3,2,1]){let d0=99,cand=[];for(let a=0;a<F.length;a++)for(let b=0;b<5;b++)if(F[a][b]===lv){const d=Math.abs(a-r)+Math.abs(b-c);if(d<d0){d0=d;cand=[[a,b]]}else if(d===d0)cand.push([a,b])}if(cand.length){best=cand[rnd(cand.length)];bl=lv;break}}
     if(best){up(best[0],best[1]);mv.push({from:[r,c],to:best,lv:bl})}else x2++})
-   if(hc.length>=3&&extra<8){left++;extra++}tx2+=x2;steps.push({t:'spin',g:gg,hats:hc,mv,x2,F:snap(),left})}
+   if(hc.length>=3&&extra<999){left++;extra++}tx2+=x2;steps.push({t:'spin',g:gg,hats:hc,mv,x2,F:snap(),left})}
   prizes=F.map(row=>row.map(l=>l?pw(M.T[l].filter(e=>e[0]<=[0,3,15,50,250][l])):0));prizes.forEach(r=>r.forEach(p=>mult+=p))}
  return{steps,F,prizes,mult,rows:F.length,x2:tx2,mans}}`);
 window.__mega=async(d,s)=>{const ch=d.querySelector('#ch'),cs=[...ch.children].filter(e=>e.style.display!=='none'&&e.offsetHeight>0),rows=Math.round(cs.length/5),H=cs[0].offsetHeight,pitch=rows>1?cs[5].offsetTop-cs[0].offsetTop:H+6,
@@ -2472,12 +2472,12 @@ patchFn('spinW',[[`while(performance.now()-t0<6700){`,`window.__susp&&window.__s
 /* ===== V55 ===== */
 (function(){try{
 const TC=[{g:'#cfd6e4',d:'#4a5468',l:'#f4f7ff'},{g:'#ffd36b',d:'#8a5200',l:'#fff3b0'},{g:'#5ce1ff',d:'#0b5a8a',l:'#e6fcff'}];
-const HN=['MEGA HAT','SUPER MEGA HAT','SUPER MEGA ULTRA HAT'],SN=['BUZZ SAW','MEGA BUZZ SAW','SUPER MEGA BUZZ SAW'];
+const HN=['MEGA HAT','SUPER MEGA HAT','SUPER MEGA ULTRA HAT'],SN=['BONUS SAW','MEGA BUZZ SAW','SUPER MEGA BUZZ SAW'];
 window.__wt=0;window.__N={hat:()=>HN[__wt],saw:()=>SN[__wt]};
 const M=MACH.find(m=>m.kind==='loup');
 if(!M.wheels[2].some(e=>e[0]==='mys'))M.wheels[2].push(['mys',2]); /* 2 % */
 function rp(n,pairs){try{let s=window[n].toString();pairs.forEach(([a,b])=>{s=s.split(a).join(b)});(0,eval)(s)}catch(e){console.warn('rp',n,e)}}
-rp('playHuff',[["Un MÉGA CASQUE pose des maisons !","Un '+__N.hat()+' pose des maisons !"],["Une scie part de sa case et traverse la rangée !","Un BUZZ SAW part de sa case et traverse la rangée !"],["Une scie traverse la rangée !","Un BUZZ SAW traverse la rangée !"],["SCIE DORÉE : aller-retour !","MEGA BUZZ SAW : aller-retour !"],["SCIE DIAMANT : aller, retour, aller !","SUPER MEGA BUZZ SAW : aller, retour, aller !"]]);
+rp('playHuff',[["Un MÉGA CASQUE pose des maisons !","Un '+__N.hat()+' pose des maisons !"],["Une scie part de sa case et traverse la rangée !","Un BONUS SAW part de sa case et traverse la rangée !"],["Une scie traverse la rangée !","Un BUZZ SAW traverse la rangée !"],["SCIE DORÉE : aller-retour !","MEGA BUZZ SAW : aller-retour !"],["SCIE DIAMANT : aller, retour, aller !","SUPER MEGA BUZZ SAW : aller, retour, aller !"]]);
 rp('rules',[["MÉGA CASQUE (gros bloc de maisons)","MEGA HAT (gros bloc de maisons ; SUPER MEGA HAT sur la roue dorée, SUPER MEGA ULTRA HAT sur la diamant)"],["SCIE (des scies","BUZZ SAW / MEGA BUZZ SAW / SUPER MEGA BUZZ SAW (des scies"],["TOURS GRATUITS ou JACKPOT","TOURS GRATUITS, ROUE MYSTÈRE ? (2 % sur la roue diamant : mini-roue SCIE / MEGA HAT / MANOIR) ou JACKPOT"]]);
 const b0=window.banner;window.banner=t=>b0(String(t).replace(/MÉGA CASQUES?/g,m=>__N.hat()+(m.endsWith('S')?'S':'')).replace('LES SCIES','LES BUZZ SAWS'));
 
@@ -2559,10 +2559,10 @@ const wh0=window.wheelHTML;window.wheelHTML=function(l,id,c,sz){let h=wh0.apply(
  else if(id==='hw'&&t===2)h='<div style="font:bold 11px Arial;color:#c99bff;text-align:center">? = ROUE MYSTÈRE : BUZZ SAW / GIGA HAT / MANOIR</div>'+h;return h};
 /* 4) Bonus rares mais très gros + 1er bonus diamant = mystère direct */
 M.jp={mini:10,minor:40,major:200,jmega:1500,ultra:10000};
-M.wheels[0]=[['saw',34],['mega',16],['fs',30],['mini',9],['minor',2],['up',6],['mansion',3],['major',.35],['jmega',.02]];
+M.wheels[0]=[['saw',34],['mega',16],['fs',30],['mini',9],['minor',2],['up',6],['mansion',3],['major',.35]];
 M.wheels[1]=[['saw',22],['mega',20],['fs',16],['mansion',10],['up',7],['mini',9],['minor',6],['major',2.4],['jmega',.4],['ultra',.04]];
 M.wheels[2]=[['saw',18],['mega',20],['fs',10],['mansion',14],['mini',8],['minor',8],['major',4.5],['jmega',1],['ultra',.2],['mys',2.04]];M.wheel=M.wheels[0];
-{let s=runHuff.toString();const a="pw(again?[['saw',1],['mega',1],['mansion',1]]:M.wheels[wt])";if(s.includes(a)){s=s.split(a).join("(wt===2&&!again&&!chain.length?'mys':"+a+")");(0,eval)(s)}}
+{let s=runHuff.toString();const a="pw(again?[['saw',1],['mega',1],['mansion',1]]:M.wheels[wt])";if(false&&s.includes(a)){s=s.split(a).join("(wt===2&&!again&&!chain.length?'mys':"+a+")");(0,eval)(s)}}
 const sw0=window.spinW;window.spinW=function(d,id,i,n){if(n===3)window.__mys=1;return sw0.apply(this,arguments)};
 const hc0=window.huffChain;window.huffChain=function(){window.__mys=0;return hc0.apply(this,arguments)};
 const b0=window.banner;window.banner=t=>{t=String(t).replace(/undefined/g,'ROUE MYSTÈRE');if(window.__mys){t=t.replace('SUPER MEGA ULTRA HAT','SUPER MEGA ULTRA GIGA HAT').replace('SUPER MEGA BUZZ SAW','SUPER MEGA ULTRA BUZZ SAW').replace(/^MANOIR/,'SUPER MEGA MANOIR — CITADELLE')}return b0(t)};
@@ -2600,7 +2600,7 @@ const b1=window.banner;window.banner=t=>b1(String(t).replace(/undefined/gi,'?'))
 (function(){try{
 const M=MACH.find(m=>m.kind==='loup'),pw0=window.pw;
 /* La roue mystère est réservée au premier bonus diamant de la session. */
-window.__diamondMysteryUsed=false;window.__mysSub=null;
+window.__diamondMysteryUsed=true;window.__mysSub=null;
 window.pw=function(list){let r=pw0.apply(this,arguments);
  if(list===M.wheels[2]&&!window.__diamondMysteryUsed){
   window.__diamondMysteryUsed=true;
@@ -2737,7 +2737,7 @@ window.runHuff=function(){
    left--;
    const gg=Array.from({length:rows},()=>[]),hc=[],mv=[];let x2=0;
    for(let r=0;r<rows;r++)for(let k=0;k<5;k++){
-    if(r<n0&&Math.random()<MYS_HELM){gg[r][k]=M.sa;hc.push([r,k])}else gg[r][k]=rnd(6) /* jamais de casque sur les 3 rangées du bas */
+    if(Math.random()<MYS_HELM){gg[r][k]=M.sa;hc.push([r,k])}else gg[r][k]=rnd(6) /* jamais de casque sur les 3 rangées du bas */
    }
    hc.forEach(([r,k])=>{
     const lv=F[r][k];
@@ -2745,14 +2745,14 @@ window.runHuff=function(){
      if(lv<5){F[r][k]=5;return}
      /* le casque est sur une forteresse : il file transformer une autre case */
      const t=near(r,k,l=>l===0)||near(r,k,l=>l<5);
-     if(t){F[t[0]][t[1]]=5;mv.push({from:[r,k],to:t,lv:4})}else{} return}
+     if(t){F[t[0]][t[1]]=5;mv.push({from:[r,k],to:t,lv:4})}else{x2+=7.5} return}
     if(lv<4){F[r][k]=lv+1;return}   /* maison normale : elle monte */
     if(lv===4){F[r][k]=5;return}    /* PALAIS : le casque ne bouge pas, le palais devient une FORTERESSE */
     {const t=near(r,k,l=>l===0,true);if(t){F[t[0]][t[1]]=1;mv.push({from:[r,k],to:t,lv:0});return}}
     for(const L of [4,3,2,1,0]){const t=near(r,k,l=>l===L);if(t){F[t[0]][t[1]]++;mv.push({from:[r,k],to:t,lv:L});return}}
-    /* FORTERESSE sans rien à améliorer : rien ne se passe (pas de x2 dans le bonus mystère) */
+    x2+=7.5; /* FORTERESSE sans rien à améliorer : le casque donne 10x la mise */
    });
-   if(hc.length>=3&&extra<8){left++;extra++}
+   if(hc.length>=3&&extra<999){left++;extra++}
    tx2+=x2;
    out.push({t:'spin',g:gg,hats:hc,mv,x2,F:cp(F),left});
   }
@@ -2775,7 +2775,7 @@ const fix=()=>{
   ch.dataset.m62=window.__mys?'1':'0';
   if(window.__mys){
    const a=5*window.__mys.n0;
-   const sl='#ch[data-m62="1"]>div:nth-child(n+'+(a+1)+'):nth-child(-n+'+(a+15)+')';st.textContent=sl+'{'+emerald+'}'+sl+'[data-lv="0"]::before{opacity:.4}'+sl+'::before{content:"";position:absolute;inset:4px;border-radius:5px;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eafff4 0%,#3df0a0 11%,#0a8f5c 28%,#05402c 46%,#16c585 60%,#c4ffe6 72%,#0a7a50 86%,#04382a 100%);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px #0008}';
+   const sl='#ch[data-m62="1"]>div:nth-child(n+'+(a+1)+'):nth-child(-n+'+(a+15)+')';st.textContent='';void sl+'{'+emerald+'}'+sl+'[data-lv="0"]::before{opacity:.4}'+sl+'::before{content:"";position:absolute;inset:4px;border-radius:5px;z-index:-1;pointer-events:none;background:linear-gradient(155deg,#eafff4 0%,#3df0a0 11%,#0a8f5c 28%,#05402c 46%,#16c585 60%,#c4ffe6 72%,#0a7a50 86%,#04382a 100%);box-shadow:inset 0 1px 2px #fff,inset 0 -2px 4px #0008}';
    if(window.__mys.sub==='mansion'&&!swap){swap=ART['🏰'];ART['🏰']=ART.hs5}
   }
  }
@@ -2784,6 +2784,7 @@ const fix=()=>{
  const t=m.innerText||'';let n=null;
  if(window.__mys.sub==='saw'&&/aller/i.test(t))n='SUPER MEGA ULTRA BUZZ SAW : 5 allers-retours !';
  else if(/deviennent des PALACES/i.test(t))n='SUPER MEGA ULTRA MANOIR ! Chaque casque devient une '+NAME+' !';
+ else if(/TOUT EST EN PALAIS/.test(t))n='TOUT EST EN FORTERESSE ! 10x LA MISE PAR CASQUE !';
  else if(/^Casque sur un palais/.test(t)||/undefined/.test(t))n='Casque sur une forteresse : il file améliorer la maison la plus proche !';
  else if(t==='Chaque casque marque sa case !'&&window.__m62cnt!=null){
   window.__m62cnt--;
@@ -2799,7 +2800,7 @@ new MutationObserver(()=>{
 /* ---------- 4) NOM DANS LES RÈGLES ET SUR LA ROUE ---------- */
 const r0=window.rules;
 window.rules=function(){let h=String(r0.apply(this,arguments));
- return h.replace(/🏯 CITADELLE<\/td><td colspan="3">[^<]*/,'🏯 '+NAME+'</td><td colspan="3">Niveau au-dessus du palais, impossible à obtenir autrement : uniquement dans le bonus de la ROUE MYSTÈRE. Elle ajoute 3 rangées de maisons sur fond émeraude, puis des forteresses apparaissent sur les meilleures maisons (3 avec BUZZ SAW, 4 avec MEGA HAT). Les 3 rangées du bas démarrent vides et se remplissent grâce aux casques qui se déplacent depuis les forteresses. Pendant les tours, les casques tombent plus souvent mais jamais sur les 3 rangées du bas. Un casque qui tombe sur un palais le transforme en forteresse ; un casque qui tombe sur une forteresse file améliorer la maison la plus proche. Avec le SUPER MEGA ULTRA MANOIR, chaque casque devient une forteresse impériale. Prix : jusqu’à x1000.')};
+ return h.replace(/🏯 CITADELLE<\/td><td colspan="3">[^<]*/,'🏯 '+NAME+'</td><td colspan="3">Niveau au-dessus du palais, impossible à obtenir autrement : uniquement dans le bonus de la ROUE MYSTÈRE. Elle ajoute 3 rangées de maisons normales, puis des forteresses apparaissent sur les meilleures maisons (3 avec BUZZ SAW, 4 avec MEGA HAT). Les 3 rangées du bas démarrent vides et se remplissent grâce aux casques qui se déplacent depuis les forteresses. Pendant les tours, les casques tombent plus souvent. Un casque qui tombe sur un palais le transforme en forteresse ; un casque qui tombe sur une forteresse file améliorer la maison la plus proche ; si tout est déjà en forteresse, il ne peut pas bouger et donne 10x la mise. Avec le SUPER MEGA ULTRA MANOIR, chaque casque devient une forteresse impériale. Prix : jusqu’à x1000.')};
 const w0=window.wheelHTML;
 window.wheelHTML=function(){return String(w0.apply(this,arguments)).replace('>CITADELLE</text>','>FORTERESSE</text>').replace(/CITADELLE/g,NAME)};
 }catch(e){console.error('V62',e)}})();
@@ -2904,7 +2905,9 @@ window.runHuff=function(M){
   if(!M||M.kind!=='loup'||!M.jp||!R||!Array.isArray(R.prizes))return R;
   if(R.steps&&R.steps.some(s=>s&&s.t==='jack'))return R;
   const J=M.jp;
-  const map=p=>{
+  const EXM={5:J.mini,25:J.minor,125:J.major,500:J.jmega,1000:J.ultra};
+  const map=p=>(p>0&&EXM[p])?EXM[p]:p;
+  const mapOld=p=>{
    if(!(p>0))return p;
    if(p>=1000&&J.ultra)return J.ultra;
    if(p>=250&&J.jmega)return J.jmega;
@@ -2974,14 +2977,33 @@ const repay=n=>{if(inGame())return toast('Termine ta partie en cours.');n=Math.m
 $('bkRep1').onclick=()=>repay(1);$('bkRepAll').onclick=()=>repay(MAXL);
 $('bkNew').onclick=()=>{if(inGame())return;loans=0;sinceBonus=0;shown=false;window.__peakBalance=START;balance=START;auto=0;updateBalance();const c=document.querySelector('.bp [data-d="0.02"]');if(c)c.click();lockUI();refresh();close();toast('Nouvelle partie : '+fmt(START))};
 /* verrou d'achat de bonus */
-const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));
-function lockUI(){const L=sinceBonus<LOCK;lk.textContent=L?'🔒 ACHAT DE BONUS : '+sinceBonus+' / '+LOCK+' SPINS SANS BONUS':'✅ ACHAT DE BONUS DISPONIBLE';$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
+const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));lk.previousElementSibling.textContent='ROUE BONUS GARANTIE';$('buyBox').style.display='none';
+function lockUI(){const L=sinceBonus<LOCK;lk.textContent='🎡 '+Math.min(sinceBonus,LOCK)+' / '+LOCK+' SPINS SANS BONUS : à '+LOCK+', une roue te donne un bonus';$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
 const wrap=(n,f)=>{const o=window[n];if(typeof o!=='function'){console.warn('v63 manqué',n);return}window[n]=f(o)};
 ['playBonus','playHuff','playBass'].forEach(n=>wrap(n,o=>function(){bonusCount++;sinceBonus=0;lockUI();return o.apply(this,arguments)}));
 wrap('banner',o=>function(t){if(/TOURS GRATUITS/.test(String(t))){bonusCount++;sinceBonus=0;lockUI()}return o.apply(this,arguments)});
+async function pity(total,lb,nl){
+ const M=MACH[cm];busy=true;$('spinSlots').disabled=true;auto=0;try{$('autoBtn').textContent='AUTO x10'}catch(e){}
+ let S,run;
+ if(M.kind==='loup'){const B=BUY.loup;S=[0,1,0,2,1,0,3,1,0,2].map(i=>({l:i?B[i].l.toUpperCase().replace('SCIE DORÉE','SCIE DORÉE'):'6 CASQUES',o:B[i]}));S.forEach(x=>{if(x.o.l==='Scie')x.l='BONUS SAW'});
+  run=async o=>{const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await wait(900);return playHuff(M,g,total)}}
+ else if(M.kind==='fish'){const B=BUY.fish;S=[0,0,0,0,0,1,1,1,2,2].map(i=>({l:B[i].l.toUpperCase(),o:B[i]}));run=o=>playBass(M,o.n,lb,nl,total)}
+ else{S=[0,1,2,3,4,5].map(()=>({l:'ROUE DE LA FORTUNE',o:BUY.royal[0]}));run=()=>playBonus(M,total)}
+ const n=S.length,seg=360/n,cols=['#c2185b','#1b6aa5','#d98e00','#16a085','#8e24aa','#e53935'],w=n>8?64:92,fs=n>8?10:12;
+ const grad=S.map((x,i)=>cols[i%6]+' '+(i*seg)+'deg '+((i+1)*seg)+'deg').join(',');
+ const labs=S.map((x,i)=>'<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate('+((i+.5)*seg)+'deg)"><div style="position:absolute;left:'+(-w/2)+'px;top:-128px;width:'+w+'px;text-align:center;font:bold '+fs+'px Arial;color:#fff;text-shadow:0 1px 3px #000;line-height:1.1">'+x.l+'</div></div>').join('');
+ const d=modal('<h3>🎡 ROUE BONUS</h3><p style="font:13px Arial;color:#ffe9b0">'+LOCK+' spins sans bonus : la roue t’offre un bonus !</p><div style="position:relative;width:290px;height:290px;margin:14px auto"><div id="pwl" style="position:absolute;inset:0;border-radius:50%;background:conic-gradient('+grad+');border:6px solid #ffd36b;box-shadow:0 0 30px #ffb52e88,inset 0 0 20px #0008;transition:transform 5.5s cubic-bezier(.12,.7,.1,1)">'+labs+'</div><div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:26px solid #ff2448;border-bottom:0;filter:drop-shadow(0 2px 2px #000)"></div></div><button class="goldbtn" id="pgo">TOURNER LA ROUE</button>');
+ await new Promise(r=>d.querySelector('#pgo').onclick=r);d.querySelector('#pgo').remove();
+ const i=Math.floor(Math.random()*n),fin=360*6-(i+.5)*seg+(Math.random()-.5)*seg*.5;
+ for(let k=0;k<14;k++)setTimeout(()=>{try{sfx(300+k*28,.05)}catch(e){}},k*380);
+ requestAnimationFrame(()=>{d.querySelector('#pwl').style.transform='rotate('+fin+'deg)'});
+ await wait(5800);try{banner(S[i].l+' !');flash('#ffe08a')}catch(e){}await wait(1500);d.remove();
+ const win=await run(S[i].o);$('fsBar').textContent='ROUE BONUS : '+S[i].l+' • GAIN : +'+fmt(win)}
 wrap('spinNow',o=>async function(){
- const lb=Number($('slotBet').value),nl=+$('lineSel').value,ok=!busy&&lb>0&&__R(lb*nl)<=balance,b0=bonusCount;
- try{return await o.apply(this,arguments)}finally{if(ok&&bonusCount===b0){sinceBonus++}lockUI()}});
+ const lb=Number($('slotBet').value),nl=+$('lineSel').value,tot=__R(lb*nl),ok=!busy&&lb>0&&tot<=balance,b0=bonusCount;
+ let r;try{r=await o.apply(this,arguments)}finally{if(ok&&bonusCount===b0){sinceBonus++}lockUI()}
+ if(ok&&bonusCount===b0&&sinceBonus>=LOCK&&!busy){try{await pity(tot,lb,nl)}catch(e){console.error('roue bonus',e)}finally{busy=false;$('spinSlots').disabled=false;lockUI()}}
+ return r});
 wrap('buyBonus',o=>function(){if(!busy&&sinceBonus<LOCK){lockUI();toast('Bonus verrouillé : encore '+(LOCK-sinceBonus)+' spin(s) sans bonus.');return}return o.apply(this,arguments)});
 wrap('loadMachine',o=>function(){const r=o.apply(this,arguments);lockUI();return r});
 lockUI();
@@ -2989,4 +3011,45 @@ lockUI();
 setInterval(()=>{if(document.hidden)return;lockUI();if(balance<BROKE){if(!shown&&!inGame()){shown=true;open()}}else shown=false;$('bkBadge').textContent=loans?' −'+fmt(loans*LOAN):''},1200);
 updateBalance();
 }catch(e){console.error('v63-bank',e)}})();
+</script>
+
+<script id="v64-jetons">
+(()=>{try{
+const M=MACH.find(m=>m.kind==='loup');
+/* 1) jackpots rares : mini 10 % dans les forteresses, de plus en plus rares ensuite */
+const F={5:.6,25:.4,125:.35,500:.3,1000:.2};
+for(let l=2;l<=4;l++)M.T[l]=M.T[l].map(e=>(e.length>2&&F[e[0]])?[e[0],+(e[1]*F[e[0]]).toFixed(4),1]:e);
+M.T[5]=[[8,40],[12,30],[20,16],[5,10],[25,3],[125,.8],[500,.2],[1000,.03]];
+/* valeurs converties (jackpots-fix) reconnues comme jackpots : la case affiche MEGA, pas le montant */
+const J=M.jp;Object.assign(JMAP,{[J.mini]:'mini',[J.minor]:'minor',[J.major]:'major',[J.jmega]:'jmega',[J.ultra]:'ultra'});
+/* 2) vrais jetons de casino */
+const CP={mini:['#9fd8ff','#1b6aa5','#0b3358'],minor:['#9ff5d8','#16a085','#07493c'],major:['#ffa8cf','#c2185b','#58082a'],jmega:['#fff0a0','#d98e00','#6a3f00'],ultra:['#ffa5a5','#d11a2a','#560812']};
+const LB={mini:['MINI',12],minor:['MINOR',10.5],major:['MAJOR',10.5],jmega:['MEGA',12],ultra:['ULTRA',10.5]};
+let cn=0;
+function chip(c,label,sz,fs,star,flat){const id='jt'+(++cn);let e='';
+ for(let i=0;i<8;i++)e+='<rect x="28.5" y="2.4" width="7" height="10.5" rx="1.5" transform="rotate('+(i*45)+' 32 32)" fill="#fff" stroke="'+c[2]+'" stroke-opacity=".5" stroke-width=".7"/>';
+ const A=flat?c[1]:'url(#'+id+'a)',B=flat?c[0]:'url(#'+id+'b)';
+ const defs=flat?'':'<defs><radialGradient id="'+id+'a" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient><radialGradient id="'+id+'b" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></radialGradient></defs>';
+ return '<svg viewBox="0 0 64 64" width="'+sz+'" height="'+sz+'" style="display:block;margin:auto;filter:drop-shadow(0 3px 3px #000a)">'+defs
+ +'<circle cx="32" cy="32" r="30" fill="'+A+'" stroke="'+c[2]+'" stroke-width="2"/>'+e
+ +'<circle cx="32" cy="32" r="21" fill="'+B+'" stroke="#fff" stroke-width="1.8"/><circle cx="32" cy="32" r="17.5" fill="none" stroke="'+c[2]+'" stroke-width="1" stroke-dasharray="2 2.2" opacity=".75"/>'
+ +(star?'<text x="32" y="26" font-size="9" text-anchor="middle" fill="#ffe36b" stroke="'+c[2]+'" stroke-width=".9" paint-order="stroke">★</text>':'')
+ +'<text x="32" y="'+(star?38.5:37+fs/6)+'" font-size="'+fs+'" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" fill="#fff" stroke="'+c[2]+'" stroke-width="2.8" paint-order="stroke">'+label+'</text>'
+ +'<path d="M14 22A20 20 0 0 1 30 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>'}
+window.jcoin=function(k,sz){const c=CP[k],l=LB[k];if(!c)return'';return chip(c,l[0],sz||40,l[1],k==='jmega'||k==='ultra')};
+window.VCOIN=chip(['#ff9a9a','#d11a2a','#560812'],'€',30,19,false,true);
+/* 3) bonus du loup : jackpot = nom du jeton (pas le montant) + cagnotte du bonus écrite sous le tableau */
+patchFn('huffBlow',[
+ [`chn.textContent='';`,`chn.textContent='CAGNOTTE DU BONUS : '+fmt(0);`],
+ [`let win=__W(total*2*(R.x2||0)),j=0;`,`let win=__W(total*2*(R.x2||0)),j=0;chn.textContent='CAGNOTTE DU BONUS : '+fmt(win);`],
+ [`win+=v;`,`win+=v;chn.textContent='CAGNOTTE DU BONUS : '+fmt(win);`],
+ [`+jcoin(jk,40)+'<div style="font:bold 10px Arial;color:#fff;text-shadow:0 1px 3px #000">'+fmt(v)+'</div></div>'`,`+jcoin(jk,44)+'</div>'`],
+ [`chn.textContent='TOTAL : '+fmt(win)`,`chn.textContent='CAGNOTTE DU BONUS : '+fmt(win)`]]);
+/* 4) BONUS SAW : son à l'arrivée ; MISE x10 dans la roue mystère */
+const b0=window.banner;
+window.banner=function(t){let x=String(t);
+ if(window.__mys&&/MISE x2/.test(x))x=x.replace('MISE x2','MISE x10');
+ if(/^BONUS SAW/.test(x)){try{const H=window.V8&&V8.h;if(H&&H.SND&&H.SND.saws)H.SND.saws()}catch(e){}[196,262,330,392,523,392,523,659].forEach((f,i)=>setTimeout(()=>{try{sfx(f,.13)}catch(e){}},i*110))}
+ return b0.call(this,x)};
+}catch(e){console.error('v64',e)}})();
 </script>
