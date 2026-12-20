@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ROYAL PALACE — Casino V61</title>
-<meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood.">
+<meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood. Menu principal avec connexion par pseudo, continuer ou nouvelle partie, paramètres et sauvegarde automatique.">
 <style>
 :root{--gold:#f7d27a;--gold2:#b77b26;--red:#c52e43;--bg:#080811;--panel:#171321;--muted:#b9aec0}
 *{box-sizing:border-box}
@@ -2979,6 +2979,7 @@ $('bkNew').onclick=()=>{if(inGame())return;loans=0;sinceBonus=0;shown=false;wind
 /* verrou d'achat de bonus */
 const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));lk.previousElementSibling.textContent='ROUE BONUS GARANTIE';$('buyBox').style.display='none';
 function lockUI(){const L=sinceBonus<LOCK;lk.textContent='🎡 '+Math.min(sinceBonus,LOCK)+' / '+LOCK+' SPINS SANS BONUS : à '+LOCK+', une roue te donne un bonus';$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
+window.__bank={get:()=>({loans,since:sinceBonus}),set:o=>{loans=+o.loans||0;sinceBonus=+o.since||0;lockUI();refresh()}};
 const wrap=(n,f)=>{const o=window[n];if(typeof o!=='function'){console.warn('v63 manqué',n);return}window[n]=f(o)};
 ['playBonus','playHuff','playBass'].forEach(n=>wrap(n,o=>function(){bonusCount++;sinceBonus=0;lockUI();return o.apply(this,arguments)}));
 wrap('banner',o=>function(t){if(/TOURS GRATUITS/.test(String(t))){bonusCount++;sinceBonus=0;lockUI()}return o.apply(this,arguments)});
@@ -3065,4 +3066,82 @@ window.banner=function(t){let x=String(t);
  if(/^BONUS SAW/.test(x)){try{const H=window.V8&&V8.h;if(H&&H.SND&&H.SND.saws)H.SND.saws()}catch(e){}[196,262,330,392,523,392,523,659].forEach((f,i)=>setTimeout(()=>{try{sfx(f,.13)}catch(e){}},i*110))}
  return b0.call(this,x)};
 }catch(e){console.error('v64',e)}})();
+</script>
+
+<script id="rp-menu">
+(()=>{try{
+const START=100,P='rp:',el=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(P+k)}catch(e){}}};
+const saveKey=n=>'save:'+n.toLowerCase();
+const cfg=Object.assign({sfx:true,anim:true},store.get('cfg')||{});
+let user=null,playing=false,armNew=false,armDel=false,view='login';
+const bank=()=>window.__bank||{get:()=>({loans:0,since:0}),set(){}};
+const inGame=()=>{try{return busy||(typeof bjActive!=='undefined'&&bjActive)}catch(e){return false}};
+const eur=n=>{try{return fmt(n)}catch(e){return Number(n).toFixed(2)+' €'}};
+const st=document.createElement('style');
+st.textContent='#rpMenu{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#5a2552 0,#150c1f 55%,#07060d 100%)}#rpMenu[hidden]{display:none}'
++'.rpBox{width:min(94vw,400px);text-align:center;padding:26px 22px;border:2px solid #d8b15d;border-radius:14px;background:linear-gradient(145deg,#2a1d33,#100c18);box-shadow:0 0 40px #000,0 0 30px #e6a83c44;font-family:Arial}'
++'.rpBox h2{margin:0 0 4px;color:#ffe4a0;font:bold 26px Georgia,serif;letter-spacing:4px;text-shadow:0 0 14px #e6a83c88}.rpBox small{display:block;color:#e5b968;font:10px Arial;letter-spacing:5px;margin-bottom:18px}'
++'.rpBox p{color:#d9c7a6;font-size:13px;line-height:1.5;margin:10px 0}.rpBox .goldbtn{display:block;width:100%;margin:10px 0}.rpBox input{width:100%;margin:8px 0}'
++'.rpMsg{min-height:18px;color:#ff9c9c;font-size:12px;margin:6px 0}.rpChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}'
++'.rpChip{border:1px solid #8e6a3e;background:#120f19;color:#f5d994;padding:8px 14px;border-radius:20px;font:bold 12px Arial;cursor:pointer}'
++'.rpRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;color:#f5d994;font-size:13px;text-align:left}.rpRow .goldbtn{width:auto;margin:0;padding:9px 14px}'
++'body.rpNoAnim #stars,body.rpNoAnim .beam,body.rpNoAnim .bulbs{display:none}';
+document.head.appendChild(st);
+const ov=document.createElement('div');ov.id='rpMenu';
+ov.innerHTML=`<div class="rpBox">
+<h2>ROYAL PALACE</h2><small>LOS ANGELES • CASINO CLUB</small>
+<div id="rpV_login"><p>Entre ton pseudo pour retrouver ta partie ou en commencer une.</p>
+<input id="rpName" maxlength="16" placeholder="Ton pseudo" autocomplete="off">
+<button class="goldbtn" id="rpLog">SE CONNECTER</button>
+<div id="rpUsersBox"><p class="label">JOUEURS SUR CET APPAREIL</p><div class="rpChips" id="rpChips"></div></div></div>
+<div id="rpV_menu"><h3 id="rpHi" style="color:#ffe4a0;margin:0 0 6px;font-family:Georgia,serif"></h3><p id="rpInfo"></p>
+<button class="goldbtn" id="rpGo"></button><button class="goldbtn" id="rpNew"></button><button class="goldbtn" id="rpSet">⚙ PARAMÈTRES</button><button class="goldbtn" id="rpOut">👤 CHANGER DE JOUEUR</button></div>
+<div id="rpV_set"><h3 style="color:#ffe4a0;margin:0 0 10px;font-family:Georgia,serif">⚙ PARAMÈTRES</h3>
+<div class="rpRow"><span>Effets sonores</span><button class="goldbtn" id="rpSfx"></button></div>
+<div class="rpRow"><span>Musique d’ambiance</span><button class="goldbtn" id="rpMus"></button></div>
+<div class="rpRow"><span>Décor animé</span><button class="goldbtn" id="rpAnim"></button></div>
+<button class="goldbtn" id="rpDel"></button><button class="goldbtn" id="rpBack">← RETOUR</button></div>
+<div class="rpMsg" id="rpMsg"></div>
+<p class="label" style="margin:0">JETONS VIRTUELS • SANS VALEUR RÉELLE</p></div>`;
+document.body.appendChild(ov);
+function save(){if(!user||!playing)return;try{const b=bank().get();store.set(saveKey(user),{b:balance,p:window.__peakBalance||balance,l:b.loans,s:b.since,t:Date.now()})}catch(e){}}
+function msg(t){el('rpMsg').textContent=t}
+function render(){
+ ['login','menu','set'].forEach(v=>el('rpV_'+v).hidden=v!==view);msg('');
+ if(view==='login'){const us=store.get('users')||[];el('rpUsersBox').hidden=!us.length;el('rpChips').innerHTML='';
+  us.forEach(n=>{const b=document.createElement('button');b.className='rpChip';b.textContent=n;b.onclick=()=>login(n);el('rpChips').appendChild(b)})}
+ if(view==='menu'){const sv=store.get(saveKey(user));el('rpHi').textContent='Bienvenue, '+user;
+  el('rpInfo').textContent=playing?('Solde actuel : '+eur(balance)):sv?('Solde : '+eur(sv.b)+' • dernière partie le '+new Date(sv.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'Aucune partie sauvegardée.';
+  el('rpGo').textContent=playing?'▶ REPRENDRE':sv?'▶ CONTINUER':'▶ JOUER';
+  el('rpNew').textContent=armNew?'⚠ CONFIRMER : ÉCRASER MA PARTIE':'✦ NOUVELLE PARTIE'}
+ if(view==='set'){el('rpSfx').textContent=cfg.sfx?'ACTIVÉS':'COUPÉS';el('rpAnim').textContent=cfg.anim?'OUI':'NON';
+  el('rpMus').textContent=/Couper/.test(el('mus').textContent)?'COUPER':'LANCER';
+  el('rpDel').textContent=armDel?'⚠ CONFIRMER : EFFACER':'🗑 EFFACER MA SAUVEGARDE'}}
+function login(n){n=String(n).trim();if(n.length<2||n.length>16||!/^[\p{L}\p{N} _.-]+$/u.test(n))return msg('Pseudo : 2 à 16 caractères (lettres, chiffres, espaces).');
+ const us=store.get('users')||[];if(!us.some(u=>u.toLowerCase()===n.toLowerCase()))us.push(n);else n=us.find(u=>u.toLowerCase()===n.toLowerCase());
+ if(!store.set('users',us))return msg('Sauvegarde impossible sur ce navigateur.');store.set('last',n);user=n;armNew=false;view='menu';render()}
+function hide(){ov.hidden=true;showScreen('home');save()}
+function apply(sv){balance=Number.isFinite(+sv.b)?+sv.b:START;window.__peakBalance=+sv.p||balance;bank().set({loans:sv.l||0,since:sv.s||0});try{auto=0}catch(e){}updateBalance();playing=true;hide()}
+el('rpLog').onclick=()=>login(el('rpName').value);el('rpName').onkeydown=e=>{if(e.key==='Enter')login(el('rpName').value)};
+el('rpGo').onclick=()=>{if(playing)return hide();const sv=store.get(saveKey(user));sv?apply(sv):apply({b:START,p:START,l:0,s:0})};
+el('rpNew').onclick=()=>{const sv=store.get(saveKey(user));if(inGame())return msg('Termine ta partie en cours d’abord.');
+ if((sv||playing)&&!armNew){armNew=true;return render()}armNew=false;apply({b:START,p:START,l:0,s:0})};
+el('rpSet').onclick=()=>{armNew=false;armDel=false;view='set';render()};
+el('rpBack').onclick=()=>{armDel=false;view='menu';render()};
+el('rpOut').onclick=()=>{if(inGame())return msg('Termine ta partie en cours d’abord.');save();playing=false;user=null;armNew=false;store.del('last');view='login';render()};
+el('rpSfx').onclick=()=>{cfg.sfx=!cfg.sfx;store.set('cfg',cfg);render()};
+el('rpAnim').onclick=()=>{cfg.anim=!cfg.anim;store.set('cfg',cfg);document.body.classList.toggle('rpNoAnim',!cfg.anim);render()};
+el('rpMus').onclick=()=>{el('mus').click();setTimeout(render,80)};
+el('rpDel').onclick=()=>{if(!armDel){armDel=true;return render()}armDel=false;store.del(saveKey(user));render();msg('Sauvegarde effacée.')};
+document.body.classList.toggle('rpNoAnim',!cfg.anim);
+const s0=window.sfx;if(typeof s0==='function')window.sfx=function(){return cfg.sfx?s0.apply(this,arguments):undefined};
+const hb=document.createElement('button');hb.className='bankbtn';hb.textContent='☰ MENU';
+hb.onclick=()=>{if(!user)return;save();armNew=false;view='menu';ov.hidden=false;render()};
+const bk=el('bankBtn');(bk?bk.parentNode:document.querySelector('header')).insertBefore(hb,bk||null);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing&&!ov.hidden)hide()});
+setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+const last=store.get('last');if(last){user=last;view='menu'}
+render();
+}catch(e){console.error('rp-menu',e)}})();
 </script>
