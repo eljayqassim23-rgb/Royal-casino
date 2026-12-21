@@ -1587,6 +1587,7 @@ new MutationObserver(()=>{document.querySelectorAll('#chm').forEach(e=>{const lg
 /* piles sur la table : chaque jeton laisse voir son chiffre */
 .pks.t span:not(:last-child) .pk b{top:calc(var(--z)*.24)}
 .pks.t .pk{contain:layout paint}
+.pks span:not(:last-child) .pk b{display:none!important}
 .pka{display:block;width:max-content;margin:3px auto 0;padding:1px 7px;font:bold 10px Arial;font-style:normal;color:#fff3c4;background:#000c;border:1px solid #e9c46a;border-radius:9px}
 .pkov{position:absolute;transform:translate(-50%,calc(var(--dy,40px)*-1));pointer-events:none;z-index:6}
 .pkov.new{animation:pkdrop .35s cubic-bezier(.3,1.5,.5,1)}
