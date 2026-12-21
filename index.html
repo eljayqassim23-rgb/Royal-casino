@@ -233,7 +233,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
    <div class="rg" id="rg"><svg id="lnsvg" class="lns"></svg></div>
    <div class="result" id="fsBar"></div>
    <div class="controls"><span class="label">LIGNES</span><select id="lineSel"><option>1</option><option>5</option><option>10</option><option>15</option><option selected>20</option></select><span class="label">MISE / LIGNE</span><input id="slotBet" type="number" min="0.01" max="1000000000" step="0.01" value="5"><span class="label" id="slotTotal"></span></div>
-   <div style="text-align:center"><button class="goldbtn" id="spinSlots" style="font-size:14px;padding:15px 35px">LANCER LA MACHINE</button> <span class="label">ou tire le levier →</span></div><div class="mini"><button class="goldbtn" id="autoBtn">AUTO x10</button><button class="goldbtn" id="turboBtn">TURBO : NON</button></div>
+   <div style="text-align:center"><button class="goldbtn" id="spinSlots" style="font-size:14px;padding:15px 35px">LANCER LA MACHINE</button> <span class="label">ou tire le levier →</span></div><div class="mini"><button class="goldbtn" id="autoBtn">AUTO ∞</button><button class="goldbtn" id="turboBtn">TURBO : NON</button></div>
    </div><div class="lever" id="lever" role="button" tabindex="0" aria-label="Tirer le levier"><i class="stick"></i><i class="knob"></i><svg id="lhand" viewBox="0 0 130 64" width="130" height="64"><rect x="62" y="18" width="70" height="30" rx="6" fill="#15121c"/><rect x="58" y="18" width="8" height="30" fill="#fff"/><path d="M62 16h-26q-14 0-14 14t14 14h26z" fill="#e8b48c" stroke="#a96f4d" stroke-width="2"/><path d="M24 22h16M22 30h18M24 38h16" stroke="#a96f4d" stroke-width="2" fill="none"/><ellipse cx="38" cy="13" rx="14" ry="8" fill="#e8b48c" stroke="#a96f4d" stroke-width="2"/></svg></div></div>
   <div class="label" style="text-align:center;margin-top:8px">ACHETER UN BONUS</div><div class="controls" id="buyBox"></div><div id="oddsBox"></div>
   <div class="result" id="slotResult">Prêt à tenter ta chance ?</div>
@@ -452,14 +452,14 @@ async function spinNow(){
   if(M.kind==='fish'&&r.sc>=3){sum+=await playBass(M,r.sc,lb,nl,total)}
   if(M.kind==='royal'&&r.sc>=3){const add=FSN[r.sc-3];fs=Math.min(60,fs+add);banner((free?'RE':'')+'TOURS GRATUITS ! +'+add);await wait(1800)}first=false}while(fs>0);
  $('fsBar').textContent=sum?'TOTAL DU TIRAGE : +'+fmt(sum)+' (mise '+fmt(total)+')':'';busy=false;$('spinSlots').disabled=false;
- if(auto>0&&balance>=total){auto--;$('autoBtn').textContent=auto?'STOP ('+auto+')':'AUTO x10';autoGo=true;setTimeout(()=>{if(autoGo)$('spinSlots').click()},900)}else{auto=0;$('autoBtn').textContent='AUTO x10'}
+ if(auto>0&&balance>=total){auto--;$('autoBtn').textContent=auto?'STOP ∞':'AUTO ∞';autoGo=true;setTimeout(()=>{if(autoGo)$('spinSlots').click()},900)}else{auto=0;$('autoBtn').textContent='AUTO ∞'}
 }
 const tween=(ms,fn)=>new Promise(r=>{const t0=performance.now(),f=n=>{const k=Math.min(1,(n-t0)/ms);fn(k);k<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
 const lh=$('lhand'),setHand=(dx,p,o)=>{lh.style.opacity=o;lh.style.transform='translate('+dx+'px,'+p*205+'px)'};
 $('spinSlots').onclick=async()=>{if(busy||pulling){manual=false;return}if(manual){manual=false;return spinNow()}
  if(turbo)return spinNow();pulling=true;handOn=false;await tween(350,k=>setHand(90*(1-k),0,k));handOn=true;await tween(380,k=>setLever(k*k));sfx(90,.3);
  spinNow();const from=pull;await tween(450,k=>setLever(from*(1-k)));handOn=false;await tween(300,k=>setHand(90*k,0,1-k));pulling=false};
-$('autoBtn').onclick=()=>{if(auto>0){auto=0;autoGo=false;$('autoBtn').textContent='AUTO x10';return}auto=10;$('autoBtn').textContent='STOP (10)';if(!busy)$('spinSlots').click()};
+$('autoBtn').onclick=()=>{if(auto>0){auto=0;autoGo=false;$('autoBtn').textContent='AUTO ∞';return}auto=Infinity;$('autoBtn').textContent='STOP ∞';if(!busy)$('spinSlots').click()};
 $('turboBtn').onclick=()=>{turbo=!turbo;$('turboBtn').textContent='TURBO : '+(turbo?'OUI':'NON')};
 function modal(html){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(#3b0f52,#000e);overflow:auto';d.innerHTML='<div class="panel bgame" style="padding:20px;text-align:center;width:min(94vw,430px)">'+html+'</div>';document.body.appendChild(d);return d}
 function finishBonus(d,win,res){payout(win);if(win){banner('+'+fmt(win));coinRain(45)}res.innerHTML='GAIN DU BONUS : +'+fmt(win)+'<br><button class="goldbtn" id="bok" style="margin-top:10px">CONTINUER</button>';return new Promise(r=>{d.querySelector('#bok').onclick=()=>{d.remove();r(win)}})}
@@ -1433,7 +1433,7 @@ window.__buyPrices=()=>{const M=MACH[cm],tot=__R((Number($('slotBet').value)||0)
 {const ol=loadMachine;loadMachine=function(i){ol(i);window.__buyPrices()}}
 ['input','change'].forEach(ev=>{$('slotBet').addEventListener(ev,window.__buyPrices);$('lineSel').addEventListener(ev,window.__buyPrices)});window.__buyPrices();
 // Anti-blocage : si une erreur survient pendant un tour, le jeu se débloque
-const guard=n=>{const o=window[n];window[n]=async function(...a){try{if(n==='spinNow'){const el=document.getElementById('bassGain');if(el)el.textContent=''}return await o.apply(this,a)}catch(e){console.error(e);document.querySelectorAll('body>div').forEach(d=>{if(d.style.zIndex==='60')d.remove()});busy=false;$('spinSlots').disabled=false;auto=0;$('autoBtn').textContent='AUTO x10';window.__setMood&&window.__setMood(null);$('slotResult').textContent='Petit souci : la partie a été débloquée.'}}};
+const guard=n=>{const o=window[n];window[n]=async function(...a){try{if(n==='spinNow'){const el=document.getElementById('bassGain');if(el)el.textContent=''}return await o.apply(this,a)}catch(e){console.error(e);document.querySelectorAll('body>div').forEach(d=>{if(d.style.zIndex==='60')d.remove()});busy=false;$('spinSlots').disabled=false;auto=0;$('autoBtn').textContent='AUTO ∞';window.__setMood&&window.__setMood(null);$('slotResult').textContent='Petit souci : la partie a été débloquée.'}}};
 guard('spinNow');guard('buyBonus');
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
 })();
@@ -3106,7 +3106,7 @@ const wrap=(n,f)=>{const o=window[n];if(typeof o!=='function'){console.warn('v63
 ['playBonus','playHuff','playBass'].forEach(n=>wrap(n,o=>function(){bonusCount++;sinceBonus=0;lockUI();return o.apply(this,arguments)}));
 wrap('banner',o=>function(t){if(/TOURS GRATUITS/.test(String(t))){bonusCount++;sinceBonus=0;lockUI()}return o.apply(this,arguments)});
 async function pity(total,lb,nl){
- const M=MACH[cm];busy=true;$('spinSlots').disabled=true;auto=0;try{$('autoBtn').textContent='AUTO x10'}catch(e){}
+ const M=MACH[cm];busy=true;$('spinSlots').disabled=true;auto=0;try{$('autoBtn').textContent='AUTO ∞'}catch(e){}
  let S,run;
  if(M.kind==='loup'){const B=BUY.loup;S=[0,1,0,2,1,0,3,1,0,2].map(i=>({l:i?B[i].l.toUpperCase().replace('SCIE DORÉE','SCIE DORÉE'):'6 CASQUES',o:B[i]}));S.forEach(x=>{if(x.o.l==='Scie')x.l='BONUS SAW'});
   run=async o=>{const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await wait(900);return playHuff(M,g,total)}}
@@ -3125,7 +3125,7 @@ async function pity(total,lb,nl){
 wrap('spinNow',o=>async function(){
  const lb=Number($('slotBet').value),nl=+$('lineSel').value,tot=__R(lb*nl),ok=!busy&&lb>0&&tot<=balance,b0=bonusCount;
  let r;try{r=await o.apply(this,arguments)}finally{if(ok&&bonusCount===b0){sinceBonus++}lockUI()}
- if(ok&&bonusCount===b0&&sinceBonus>=LOCK&&!busy){try{await pity(tot,lb,nl)}catch(e){console.error('roue bonus',e)}finally{busy=false;$('spinSlots').disabled=false;lockUI()}}
+ if(ok&&bonusCount===b0&&sinceBonus>=LOCK&&!busy){const again=auto>0;try{await pity(tot,lb,nl);if(again&&balance>=tot){auto=Infinity;autoGo=true;$('autoBtn').textContent='STOP ∞';setTimeout(()=>{if(autoGo)$('spinSlots').click()},1200)}}catch(e){console.error('roue bonus',e)}finally{busy=false;$('spinSlots').disabled=false;lockUI()}}
  return r});
 wrap('buyBonus',o=>function(){if(!busy&&sinceBonus<LOCK){lockUI();toast('Bonus verrouillé : encore '+(LOCK-sinceBonus)+' spin(s) sans bonus.');return}return o.apply(this,arguments)});
 wrap('loadMachine',o=>function(){const r=o.apply(this,arguments);lockUI();return r});
@@ -3399,14 +3399,21 @@ const me=()=>{const c=get('rp:cloud'),n=(c&&c.name)||get('rp:last');return n&&el
 const all=get('rp:stats')||{};
 const rec=n=>all[n.toLowerCase()]||(all[n.toLowerCase()]={name:n,bal:0,m:{}});
 const machine=()=>{const s=document.querySelector('.screen.active');return !s||s.id==='home'?null:s.id==='slots'?'s'+cm:s.id};
-const slot=(r,k)=>r.m[k]||(r.m[k]={n:0,w:0});
+const slot=(r,k)=>r.m[k]||(r.m[k]={n:0,w:0,t:0,g:0});
 let dirty=false;
 function mark(fn){const n=me();if(!n)return;const r=rec(n);fn(r);r.bal=__R(balance);put('rp:stats',all);dirty=true}
 /* une partie = le bouton de jeu qui se verrouille */
 [['spinSlots',()=>'s'+cm],['spinWheel',()=>'roulette'],['bjStart',()=>'blackjack']].forEach(([id,k])=>{const b=el(id);if(!b)return;
  new MutationObserver(l=>{if(l.some(x=>x.oldValue===null)&&b.disabled)mark(r=>slot(r,k()).n++)}).observe(b,{attributes:true,attributeFilter:['disabled'],attributeOldValue:true})});
 const op=window.payout;
-window.payout=function(n){const res=op.apply(this,arguments),k=machine();if(k&&n>0)mark(r=>{const s=slot(r,k);s.w=Math.max(s.w,__R(n))});return res};
+window.payout=function(n){const res=op.apply(this,arguments),k=machine();if(k&&n>0)mark(r=>{const s=slot(r,k);s.w=Math.max(s.w,__R(n));s.g=__R((s.g||0)+n)});return res};
+/* temps de jeu : sur un jeu, page visible, activité depuis moins de 2 min ou partie en cours */
+let act=Date.now(),last=Date.now();
+addEventListener('pointerdown',()=>act=Date.now(),true);
+setInterval(()=>{const now=Date.now(),d=Math.min(10,(now-last)/1000);last=now;const k=machine();
+ const run=['spinSlots','spinWheel','bjStart'].some(i=>el(i)&&el(i).disabled);
+ if(k&&!document.hidden&&(run||now-act<120000))mark(r=>{const s=slot(r,k);s.t=(s.t||0)+d})},5000);
+const dur=v=>{const m=Math.floor(v/60);return m<60?(m||'<1')+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 /* partage en ligne : collection "scores" */
 let online=false,others={};
 const url='https://firestore.googleapis.com/v1/projects/obsidia-palace/databases/(default)/documents/scores';
@@ -3415,7 +3422,7 @@ async function sync(read){
  const H={Authorization:'Bearer '+c.token,'Content-Type':'application/json'},mine=all[c.name.toLowerCase()];
  if(read){const r=await fetch(url+'?pageSize=300',{headers:H});if(!r.ok)throw 0;const j=await r.json();others={};
   (j.documents||[]).forEach(d=>{try{const x=JSON.parse(d.fields.data.stringValue),key=x.name.toLowerCase();others[key]=x;
-   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w)}if(!a.bal)a.bal=x.bal;put('rp:stats',all)}}catch(e){}});online=true}
+   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w);s.t=Math.max(s.t||0,x.m[k].t||0);s.g=Math.max(s.g||0,x.m[k].g||0)}if(!a.bal)a.bal=x.bal;put('rp:stats',all)}}catch(e){}});online=true}
  const own=mine||all[c.name.toLowerCase()];
  if(own){const r=await fetch(url+'/'+c.uid,{method:'PATCH',headers:H,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(own)}}})});if(r.ok){dirty=false;others[c.name.toLowerCase()]=own}else online=false}
 }
@@ -3435,13 +3442,14 @@ function render(){
  const close=make('button','✕ Fermer');close.onclick=()=>ov.hidden=true;
  names.forEach(([k,t])=>{const b=make('button',t,k===tab?'on':'');b.onclick=()=>{tab=k;render()};tabs.appendChild(b)});
  w.append(close,make('h2','🏆 Classements'),tabs);
- const vals=r=>tab==='all'?Object.values(r.m):[r.m[tab]||{n:0,w:0}];
+ const vals=r=>tab==='all'?Object.values(r.m):[r.m[tab]||{}];
  const board=(title,f,show)=>{w.appendChild(make('h3',title));const top=rows.map(r=>[r.name,f(r)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(!top.length)w.appendChild(make('p','Personne pour l’instant. Lance une partie !'));
   top.forEach(([n,v],i)=>{const l=make('div',null,'l'+(n.toLowerCase()===mine?' me':''));l.append(make('b',['🥇','🥈','🥉'][i]||i+1+'.'),make('span',n),make('b',show(v)));w.appendChild(l)})};
  if(tab==='all')board('Les plus riches',r=>r.bal,fmt);
- board('Ceux qui ont le plus joué',r=>vals(r).reduce((a,s)=>a+s.n,0),v=>v+(v>1?' parties':' partie'));
- board('Plus gros gain en une fois',r=>Math.max(0,...vals(r).map(s=>s.w)),fmt);
+ board('Ceux qui ont joué le plus longtemps',r=>vals(r).reduce((a,s)=>a+(s.t||0),0),dur);
+ board('Ceux qui ont le plus gagné au total',r=>__R(vals(r).reduce((a,s)=>a+(s.g||0),0)),fmt);
+ board('Plus gros gain en une fois',r=>Math.max(0,...vals(r).map(s=>s.w||0)),fmt);
  w.appendChild(make('p',online?'Classement en ligne : tous les joueurs.':'Classement de cet appareil uniquement.'));
  ov.replaceChildren(w)}
 let me0=null;
