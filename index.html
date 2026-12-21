@@ -3227,6 +3227,7 @@ function cloudSync(sv,keep){if(!cloud)return;const now=Date.now();
  if(busyC||now-lastC<15000)return;lastC=now;busyC=true;cloudPut(sv).catch(()=>{lastC=0}).finally(()=>{busyC=false})}
 const getSave=()=>cloud?cache:store.get(saveKey(user));
 function delSave(){if(cloud){cache=null;getTok().then(t=>fetch(docUrl(),{method:'DELETE',headers:{Authorization:'Bearer '+t}})).catch(()=>{})}else store.del(saveKey(user))}
+window.__rpCloud=async()=>cloud?{uid:cloud.uid,name:cloud.name,token:await getTok()}:null;
 const st=document.createElement('style');
 st.textContent='#rpMenu{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#5a2552 0,#150c1f 55%,#07060d 100%)}#rpMenu[hidden]{display:none}'
 +'.rpBox{width:min(94vw,400px);text-align:center;padding:26px 22px;border:2px solid #d8b15d;border-radius:14px;background:linear-gradient(145deg,#2a1d33,#100c18);box-shadow:0 0 40px #000,0 0 30px #e6a83c44;font-family:Arial}'
@@ -3390,3 +3391,63 @@ if(fb)new MutationObserver(()=>{const f=/TOURS GRATUITS : \d+ restants/.test(fb.
  if(f&&!freeOn){freeOn=true;start()}else if(!f&&freeOn){freeOn=false;stop()}}).observe(fb,{childList:true,characterData:true,subtree:true});
 }catch(e){console.error('rp-pot',e)}})();
 </script>
+
+<script id="rp-rank">
+(()=>{try{
+const el=id=>document.getElementById(id),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const me=()=>{const c=get('rp:cloud'),n=(c&&c.name)||get('rp:last');return n&&el('rpMenu')&&el('rpMenu').hidden?n:null};
+const all=get('rp:stats')||{};
+const rec=n=>all[n.toLowerCase()]||(all[n.toLowerCase()]={name:n,bal:0,m:{}});
+const machine=()=>{const s=document.querySelector('.screen.active');return !s||s.id==='home'?null:s.id==='slots'?'s'+cm:s.id};
+const slot=(r,k)=>r.m[k]||(r.m[k]={n:0,w:0});
+let dirty=false;
+function mark(fn){const n=me();if(!n)return;const r=rec(n);fn(r);r.bal=__R(balance);put('rp:stats',all);dirty=true}
+/* une partie = le bouton de jeu qui se verrouille */
+[['spinSlots',()=>'s'+cm],['spinWheel',()=>'roulette'],['bjStart',()=>'blackjack']].forEach(([id,k])=>{const b=el(id);if(!b)return;
+ new MutationObserver(l=>{if(l.some(x=>x.oldValue===null)&&b.disabled)mark(r=>slot(r,k()).n++)}).observe(b,{attributes:true,attributeFilter:['disabled'],attributeOldValue:true})});
+const op=window.payout;
+window.payout=function(n){const res=op.apply(this,arguments),k=machine();if(k&&n>0)mark(r=>{const s=slot(r,k);s.w=Math.max(s.w,__R(n))});return res};
+/* partage en ligne : collection "scores" */
+let online=false,others={};
+const url='https://firestore.googleapis.com/v1/projects/obsidia-palace/databases/(default)/documents/scores';
+async function sync(read){
+ const c=window.__rpCloud&&await window.__rpCloud();if(!c){online=false;return}
+ const H={Authorization:'Bearer '+c.token,'Content-Type':'application/json'},mine=all[c.name.toLowerCase()];
+ if(read){const r=await fetch(url+'?pageSize=300',{headers:H});if(!r.ok)throw 0;const j=await r.json();others={};
+  (j.documents||[]).forEach(d=>{try{const x=JSON.parse(d.fields.data.stringValue),key=x.name.toLowerCase();others[key]=x;
+   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w)}if(!a.bal)a.bal=x.bal;put('rp:stats',all)}}catch(e){}});online=true}
+ const own=mine||all[c.name.toLowerCase()];
+ if(own){const r=await fetch(url+'/'+c.uid,{method:'PATCH',headers:H,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(own)}}})});if(r.ok){dirty=false;others[c.name.toLowerCase()]=own}else online=false}
+}
+setInterval(()=>{const n=me();if(n){const r=all[n.toLowerCase()];if(!r||r.bal!==__R(balance))mark(()=>{})}},3000);
+setInterval(()=>{if(dirty)sync(false).catch(()=>{})},30000);
+/* écran */
+const st=document.createElement('style');
+st.textContent='#rk{position:fixed;inset:0;z-index:210;overflow:auto;background:#0b0811f7;padding:max(14px,env(safe-area-inset-top)) 14px 30px;font-family:Arial;color:#f5e6c4}#rk[hidden]{display:none}#rk .w{max-width:460px;margin:auto}#rk h2{font:bold 24px Georgia,serif;color:#ffe4a0;margin:8px 0;text-align:center}#rk h3{font:bold 16px Georgia,serif;color:#e5b968;margin:18px 0 6px}#rk .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#rk button{border:1px solid #8e6a3e;background:#171120;color:#f5d994;border-radius:20px;padding:9px 13px;font:bold 12px Arial;cursor:pointer}#rk button.on{background:#ffd36b;color:#1a1000}#rk .l{display:flex;gap:10px;padding:8px 10px;border-bottom:1px solid #ffffff1a}#rk .l span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rk .l.me{background:#ffd36b22}#rk p{font-size:12px;text-align:center;opacity:.75}';
+document.head.appendChild(st);
+const ov=document.createElement('div');ov.id='rk';ov.hidden=true;document.body.appendChild(ov);
+let tab='all';
+const make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+function render(){
+ const rows=Object.values(Object.assign({},all,online?others:{})),mine=(me0||'').toLowerCase();
+ const w=make('div',null,'w'),tabs=make('div',null,'tabs');
+ const names=[['all','Général'],...MACH.map((M,i)=>['s'+i,M.top.replace(/★/g,'').trim()]),['roulette','Roulette'],['blackjack','Blackjack']];
+ const close=make('button','✕ Fermer');close.onclick=()=>ov.hidden=true;
+ names.forEach(([k,t])=>{const b=make('button',t,k===tab?'on':'');b.onclick=()=>{tab=k;render()};tabs.appendChild(b)});
+ w.append(close,make('h2','🏆 Classements'),tabs);
+ const vals=r=>tab==='all'?Object.values(r.m):[r.m[tab]||{n:0,w:0}];
+ const board=(title,f,show)=>{w.appendChild(make('h3',title));const top=rows.map(r=>[r.name,f(r)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(!top.length)w.appendChild(make('p','Personne pour l’instant. Lance une partie !'));
+  top.forEach(([n,v],i)=>{const l=make('div',null,'l'+(n.toLowerCase()===mine?' me':''));l.append(make('b',['🥇','🥈','🥉'][i]||i+1+'.'),make('span',n),make('b',show(v)));w.appendChild(l)})};
+ if(tab==='all')board('Les plus riches',r=>r.bal,fmt);
+ board('Ceux qui ont le plus joué',r=>vals(r).reduce((a,s)=>a+s.n,0),v=>v+(v>1?' parties':' partie'));
+ board('Plus gros gain en une fois',r=>Math.max(0,...vals(r).map(s=>s.w)),fmt);
+ w.appendChild(make('p',online?'Classement en ligne : tous les joueurs.':'Classement de cet appareil uniquement.'));
+ ov.replaceChildren(w)}
+let me0=null;
+const btn=make('button','🏆 TOP 10','bankbtn');
+btn.onclick=()=>{me0=me()||(get('rp:cloud')||{}).name||get('rp:last');ov.hidden=false;render();sync(true).catch(()=>{online=false}).then(render)};
+const bk=el('bankBtn');(bk?bk.parentNode:document.querySelector('header')).insertBefore(btn,bk||null);
+}catch(e){console.error('rp-rank',e)}})();
+</script>
+
