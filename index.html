@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ROYAL PALACE — Casino V61</title>
-<meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood. Menu principal avec inscription et connexion par pseudo et mot de passe, continuer ou nouvelle partie, paramètres et sauvegarde automatique, bonus de connexion et cagnotte du bonus affichée en bas.">
+<title>OBSIDIA PALACE — Casino</title>
+<meta name="claude:search" content="Obsidia Palace : casino gratuit en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood. Menu principal avec inscription et connexion par pseudo et mot de passe, continuer ou nouvelle partie, paramètres et sauvegarde automatique, bonus de connexion et cagnotte du bonus affichée en bas.">
 <style>
 :root{--gold:#f7d27a;--gold2:#b77b26;--red:#c52e43;--bg:#080811;--panel:#171321;--muted:#b9aec0}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ h1{font-size:clamp(36px,9vw,84px);color:#fff;text-shadow:0 0 6px #fff,0 0 20px #
 .rc .strip div.win .sy{animation:popw .45s ease-in-out infinite alternate}@keyframes popw{from{transform:scale(1)}to{transform:scale(1.2) rotate(-5deg)}}
 .rg.sea{box-shadow:0 0 45px #38e1ff,inset 0 0 35px #38e1ff;background:linear-gradient(#063a66,#0a6fa8)}
 
-/* ROYAL PALACE — finition premium */
+/* OBSIDIA PALACE — finition premium */
 :root{--gold:#ffe5a0;--gold2:#c58a36;--violet:#170d27}
 body{background:radial-gradient(ellipse at 50% -10%,#573064 0%,#171020 42%,#07070d 100%);background-attachment:fixed}
 body:before{background:radial-gradient(ellipse at 50% 0%,#9b4e8a33,transparent 58%),radial-gradient(ellipse at 12% 72%,#e0a13b20,transparent 38%),radial-gradient(ellipse at 90% 62%,#8d245b22,transparent 40%)}
@@ -148,7 +148,7 @@ header{background:linear-gradient(100deg,#08070d,#24132d 48%,#08070d);border-bot
 .gamecard{background:radial-gradient(ellipse at 50% 0%,#744c5d66,#17121d 68%);border-color:#d6ad66;box-shadow:inset 0 1px #fff2,0 14px 30px #0007,0 0 20px #d7a54a12}
 .slot-machine{position:relative;isolation:isolate;overflow:visible!important;background:linear-gradient(145deg,#6e3a34 0%,#27172d 24%,#100d19 68%,#70431f 100%)!important;border:5px ridge #f0cb75!important;border-radius:22px!important;box-shadow:0 0 0 3px #6b421d,0 0 0 6px #e9c36b55,0 18px 48px #000c,0 0 48px #e2a53c55,inset 0 0 36px #000!important}
 .slot-machine:before{content:"";position:absolute;inset:7px;border:1px solid #ffe6a077;border-radius:13px;pointer-events:none;z-index:0}
-.slot-machine:after{content:"✦  ROYAL PALACE  ✦";position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);white-space:nowrap;padding:5px 18px;border:1px solid #f6d58c;border-radius:30px;background:linear-gradient(#3b2338,#130d18);color:#ffe5a0;font: bold 9px Arial;letter-spacing:3px;box-shadow:0 4px 12px #000a,0 0 15px #ffd36b33;z-index:3}
+.slot-machine:after{content:"✦  OBSIDIA PALACE  ✦";position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);white-space:nowrap;padding:5px 18px;border:1px solid #f6d58c;border-radius:30px;background:linear-gradient(#3b2338,#130d18);color:#ffe5a0;font: bold 9px Arial;letter-spacing:3px;box-shadow:0 4px 12px #000a,0 0 15px #ffd36b33;z-index:3}
 .slot-top{font-size:clamp(14px,3vw,19px);letter-spacing:4px;text-shadow:0 0 5px #fff,0 0 16px #ffd36b,0 0 28px #ff9f35;margin:5px 0 18px}
 .bulbs{height:16px;border-radius:20px;box-shadow:0 0 12px #ffc93c99;filter:drop-shadow(0 0 4px #ffcf5a)}
 .reels{position:relative;background:linear-gradient(180deg,#05040a,#18101b,#05040a);border:4px ridge #f2ce7d;border-radius:13px;padding:12px;gap:9px;box-shadow:0 0 0 2px #3a241c,0 0 26px #000,inset 0 0 24px #000}
@@ -193,12 +193,12 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
 <input id="ytUrl" type="text" placeholder="Colle un lien YouTube : la musique démarre toute seule"><button class="goldbtn" id="ytGo">▶ LANCER CETTE MUSIQUE</button>
 <label>ou un fichier audio de ton appareil<input id="mfile" type="file" accept="audio/*"></label><div class="mini"><button class="goldbtn" id="mpPlay">⏯ PAUSE / LECTURE</button><button class="goldbtn" id="mpStop">⏹ STOP</button></div><label>VOLUME<input id="mpVol" type="range" min="0" max="100" value="70" style="width:100%"></label><div id="ytBox" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden"></div><div id="mpMsg"></div></div><div class="bulbs"></div>
 <header>
- <div class="brand">ROYAL PALACE<small>LOS ANGELES • CASINO CLUB</small></div>
+ <div class="brand">OBSIDIA PALACE<small>LOS ANGELES • CASINO CLUB</small></div>
  <div class="balance" id="balance">✦ 100,00 €</div>
 </header><div class="bulbs"></div>
 <section class="hero">
  <div class="eyebrow">WELCOME TO THE NIGHT</div>
- <h1>THE ROYAL PALACE</h1>
+ <h1>OBSIDIA PALACE</h1>
  <p>UNE NUIT. TROIS JEUX. À TOI DE JOUER.</p>
 </section>
 <nav>
@@ -210,7 +210,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
 <main>
 <section class="screen active" id="home">
  <div class="panel">
-  <h2 class="section-title">BIENVENUE AU ROYAL PALACE</h2>
+  <h2 class="section-title">BIENVENUE À L’OBSIDIA PALACE</h2>
   <p class="sub">L'AMBIANCE DES GRANDS CASINOS, DIRECTEMENT CHEZ TOI</p>
   <div style="text-align:center;padding:8px">
    <div class="label">TON PORTEFEUILLE</div>
@@ -227,7 +227,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
 
 <section class="screen" id="slots">
  <div class="panel">
-  <h2 class="section-title">✦ ROYAL SLOTS ✦</h2><p class="sub">LA MACHINE À SOUS DU ROYAL PALACE</p>
+  <h2 class="section-title">✦ OBSIDIA SLOTS ✦</h2><p class="sub">LA MACHINE À SOUS DE L’OBSIDIA PALACE</p>
   <div class="controls" id="machTabs"></div>
   <div class="cab"><div class="slot-machine" style="max-width:none"><div class="bulbs"></div><div class="slot-top" id="slotTop"></div>
    <div class="rg" id="rg"><svg id="lnsvg" class="lns"></svg></div>
@@ -287,7 +287,7 @@ input,select{border:1px solid #d7b16b!important;background:linear-gradient(#1710
  </div>
 </section>
 </main>
-<footer>ROYAL PALACE • JEU DE DIVERTISSEMENT • JETONS FICTIFS SANS VALEUR MONÉTAIRE</footer>
+<footer>OBSIDIA PALACE • JEU DE DIVERTISSEMENT • JETONS FICTIFS SANS VALEUR MONÉTAIRE</footer>
 <div id="toast"></div><div id="win"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -1559,6 +1559,91 @@ const rp=(n,pairs)=>{try{let s=window[n].toString();pairs.forEach(([a,b])=>{if(s
 /* légende : ajoute la citadelle dès qu’une citadelle est à l’écran */
 new MutationObserver(()=>{document.querySelectorAll('#chm').forEach(e=>{const lg=e.previousElementSibling;if(lg&&lg.textContent.includes('Diamant')&&!lg.querySelector('.c5l')&&document.querySelector('[style*="7df9ff"]')){lg.insertAdjacentHTML('beforeend','<span class="c5l" style="color:#7df9ff">🏯 Citadelle (roue mystère)</span>')}})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style']});
 }catch(e){console.error('V61',e)}})();
+</script>
+<style id="v50-chips">
+/* JETONS : un style par valeur */
+.pk{--c:#f4f1ea;--c2:#9a958a;--s:#3b6fd6;--t:#243a6b;--r:#3b6fd6;--z:54px;position:relative;display:grid;place-items:center;flex:none;width:var(--z);height:var(--z);border-radius:50%;font:900 calc(var(--z)*.27) Georgia,serif;color:var(--t);background:radial-gradient(circle,var(--c) 0 56%,#0000 57%),repeating-conic-gradient(var(--s) 0 15deg,var(--c) 15deg 30deg);box-shadow:0 3px 0 var(--c2),0 6px 8px #000a,inset 0 0 0 2px #fff4}
+.pk:before{content:"";position:absolute;inset:12%;border:2px dashed var(--r);border-radius:50%;opacity:.85}
+.pk:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff9,#fff0 38%),radial-gradient(circle,#0000 62%,#0003)}
+.pk b{position:relative;z-index:1;text-shadow:0 1px 1px #0006;letter-spacing:-.5px}
+.pk[data-d="0"]{--c:#7b8aa0;--c2:#3c4659;--s:#d5deec;--t:#fff;--r:#e8eef8}
+.pk[data-d="5"]{--c:#d8283c;--c2:#7d1020;--s:#fff;--t:#fff;--r:#ffd9de}
+.pk[data-d="10"]{--c:#1f6fd1;--c2:#0c3470;--s:#fff;--t:#fff;--r:#d3e6ff}
+.pk[data-d="25"]{--c:#14925a;--c2:#07472b;--s:#fff;--t:#fff;--r:#c9ffe3}
+.pk[data-d="50"]{--c:#f08a1c;--c2:#8c4608;--s:#fff3d4;--t:#fff;--r:#ffe2b0}
+.pk[data-d="100"]{--c:#15131a;--c2:#000;--s:#e8bf5c;--t:#ffd873;--r:#e8bf5c}
+.pk[data-d="500"]{--c:#7c2bd0;--c2:#3b0f78;--s:#ffe08a;--t:#ffe9a8;--r:#ffe08a}
+.pk[data-d="1000"]{--c:#f1c653;--c2:#8a5a0a;--s:#fff3b8;--t:#5a3600;--r:#7a4d08;background:radial-gradient(circle,#ffe58a 0 56%,#0000 57%),repeating-conic-gradient(#9a6410 0 15deg,#ffeaa0 15deg 30deg)}
+.pk[data-d="5000"]{--c2:#4a1d7a;--t:#fff;--r:#fff;background:radial-gradient(circle,#1a0b33 0 56%,#0000 57%),repeating-conic-gradient(#ff5fa8 0 10deg,#ffd36b 10deg 20deg,#5fffd0 20deg 30deg,#5fa8ff 30deg 40deg,#c05fff 40deg 50deg);animation:pkhue 6s linear infinite}
+.pk[data-d="1000"]:after,.pk[data-d="5000"]:after{background:linear-gradient(115deg,#0000 35%,#fffc 50%,#0000 65%),radial-gradient(circle at 32% 24%,#fff9,#fff0 38%);background-size:250% 100%,100% 100%;animation:pksh 2.8s linear infinite}
+@keyframes pksh{from{background-position:150% 0,0 0}to{background-position:-50% 0,0 0}}
+@keyframes pkhue{to{filter:hue-rotate(360deg)}}
+.pkrack{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:16px 10px 12px;margin:10px 0;background:linear-gradient(#2a160c,#150a05);border:1px solid #e9c46a88;border-radius:14px;box-shadow:inset 0 3px 12px #000c,0 0 0 3px #3b1d10}
+.pkb{background:none;border:0;padding:0;border-radius:50%;cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.pkb:hover{transform:translateY(-3px)}.pkb.on{transform:translateY(-8px) scale(1.12)}
+.pkb.on .pk{box-shadow:0 3px 0 var(--c2),0 0 0 3px #ffe08a,0 0 20px #ffd36b,0 10px 10px #000a}
+.pks{position:relative;width:var(--z);margin:0 auto}.pks span{position:absolute;left:0}
+.pks .pk{box-shadow:0 3px 0 var(--c2),0 4px 4px #0009}
+.pka{display:block;width:max-content;margin:3px auto 0;padding:1px 7px;font:bold 10px Arial;font-style:normal;color:#fff3c4;background:#000c;border:1px solid #e9c46a;border-radius:9px}
+.pkov{position:absolute;transform:translate(-50%,-68%);pointer-events:none;z-index:6}
+.pkov.new{animation:pkdrop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pkdrop{from{opacity:0;transform:translate(-50%,-190%) scale(1.5)}}
+.choice .pkov{left:100%;top:6px;transform:translate(-60%,-60%)}.choice{position:relative;overflow:visible}
+.num.selected:after{display:none!important}.num.selected{outline:2px solid #ffe08a}
+.bjbets{display:flex;gap:22px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:16px 0 28px}
+.pkspot{position:relative;display:grid;place-items:center;width:94px;min-height:94px;padding:6px;border:2px dashed #e9c46acc;border-radius:50%;background:radial-gradient(#ffffff12,#0003);cursor:pointer;box-shadow:0 0 14px #e9c46a33;transition:.15s}
+.pkspot:hover{box-shadow:0 0 22px #ffd36baa;transform:scale(1.04)}
+.pkspot.main{width:120px;min-height:120px;border:3px solid #e9c46a;box-shadow:0 0 22px #ffd36b55,inset 0 0 20px #0006}
+.pkspot small{position:absolute;bottom:-19px;left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 9px Arial;letter-spacing:1px;color:#f5d994}
+.pkplus{font:300 34px Arial;color:#e9c46a99}
+.pkx{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;border:1px solid #e9c46a;background:#2a0e18;color:#ffd873;font:bold 14px/1 Arial;cursor:pointer;padding:0}
+#sideBox{display:none}
+/* TABLES */
+.blackjack-table{background:radial-gradient(ellipse at 50% 28%,#18966a,#0a5d42 55%,#042c21),repeating-linear-gradient(135deg,#ffffff07 0 2px,#0000 2px 5px)!important;border:11px solid #3b1d10!important;box-shadow:0 0 0 3px #e9c46a,0 0 0 5px #3b1d10,inset 0 0 0 2px #e9c46a99,inset 0 0 90px #00140c,0 26px 50px #000c!important}
+.bjarc{display:inline-block;padding:6px 16px;border-top:1px solid #e9c46a88;border-bottom:1px solid #e9c46a88;color:#f4d98a;letter-spacing:3px;font-size:11px;text-shadow:0 0 8px #ffd36b66}
+.playcard{width:72px;height:102px;border-radius:9px;background:linear-gradient(160deg,#fff,#f3ecda 70%,#ddd2b6);border:1px solid #cbbf9f;box-shadow:0 6px 12px #000b,0 2px 3px #0006,inset 0 1px #fff}
+.playcard.hidden{font-size:0;color:transparent;border:5px solid #f6efe0;background:radial-gradient(circle,#f4d98a 0 8px,#0000 9px),repeating-linear-gradient(45deg,#8c1d3a 0 5px,#681228 5px 10px)}
+#numberBoard{background:radial-gradient(#0e8156,#06452e)!important;border:4px solid #e9c46a!important;border-radius:12px;box-shadow:0 0 0 7px #3b1d10,0 0 0 9px #e9c46a77,0 14px 30px #000a,inset 0 0 30px #0009}
+.num{border:1px solid #f3e2b2aa;border-radius:4px;font-family:Georgia,serif;text-shadow:0 1px 2px #000;box-shadow:inset 0 2px 0 #fff3,inset 0 -3px 6px #0006}
+.num.red{background:linear-gradient(#d92c44,#8f1426)}.num.black{background:linear-gradient(#2d2f3d,#0c0d14)}.num.green{background:linear-gradient(#18a66a,#0b5c3a)}
+.choice{border:1px solid #e9c46a;border-radius:7px;box-shadow:inset 0 1px #fff3,0 3px 8px #0007;letter-spacing:.5px}
+.wheel-wrap{margin:26px auto}
+.wheel-wrap:before{content:"";position:absolute;inset:-14px;border-radius:50%;z-index:-1;background:conic-gradient(from 20deg,#3b1d10,#80502a,#3b1d10,#80502a,#3b1d10);box-shadow:0 0 0 3px #e9c46a,0 0 0 6px #3b1d10,0 18px 40px #000b,inset 0 0 0 2px #0008}
+.bgame{border:2px solid #e9c46a!important;background:radial-gradient(circle at 50% 0%,#4d2266,#150c22 70%)!important;box-shadow:0 0 40px #ffd36b44,0 0 0 5px #3b1d10!important}
+.bgame .big{filter:drop-shadow(0 6px 8px #000a)}
+</style>
+<script id="v50-chips-js">
+(()=>{
+const DEN=[5000,1000,500,100,50,25,10,5,1],$=id=>document.getElementById(id),R=x=>Math.round(x*100)/100;
+const lb=d=>d<1?'.'+String(Math.round(d*100)).padStart(2,'0'):d>=1000?d/1000+'K':d;
+const chip=(d,z)=>'<i class="pk" data-d="'+(d<1?0:d)+'" style="--z:'+z+'px"><b>'+lb(d)+'</b></i>';
+const dec=a=>{let c=Math.round(a*100),o=[];for(const d of DEN){let n=Math.floor(c/(d*100));c-=n*d*100;while(n-->0&&o.length<6)o.push(d)}if(c>0&&o.length<6)o.push(c/100);return o};
+const stack=(a,z)=>{const v=dec(a);return '<div class="pks" style="--z:'+z+'px;height:'+(z+4+v.length*5)+'px">'+v.map((d,i)=>'<span style="bottom:'+i*5+'px">'+chip(d,z)+'</span>').join('')+'</div><em class="pka">'+fmt(a)+'</em>'};
+const sel=(r,d)=>r.querySelectorAll('.pkb').forEach(x=>x.classList.toggle('on',+x.dataset.d===d));
+const rack=cb=>{const r=document.createElement('div');r.className='pkrack';r.innerHTML=DEN.slice().reverse().map(d=>'<button type="button" class="pkb" data-d="'+d+'" aria-label="Jeton de '+d+' euros">'+chip(d,52)+'</button>').join('');
+ r.onclick=e=>{const b=e.target.closest('.pkb');if(!b)return;sel(r,+b.dataset.d);cb(+b.dataset.d);if(typeof sfx==='function')sfx(900,.04)};return r};
+/* ROULETTE */
+const rb=$('rouletteBet'),board=$('numberBoard'),rr=rack(d=>{rb.value=d;rb.dispatchEvent(new Event('input'))}),prev=new Set();
+board.before(rr);sel(rr,+rb.value);rb.addEventListener('input',()=>sel(rr,+rb.value));board.style.position='relative';
+function renderR(){document.querySelectorAll('.pkov').forEach(x=>x.remove());const cells=[...board.querySelectorAll('.num')],outs=[...document.querySelectorAll('#outBets button')],now=new Set();
+ (window.rouletteBets||[]).forEach(b=>{const k=b.name+b.stake,o=document.createElement('div');now.add(k);o.className='pkov'+(prev.has(k)?'':' new');o.innerHTML=stack(b.stake,28);
+  const ob=outs.find(x=>x.dataset.n===b.name);if(ob){ob.appendChild(o);return}
+  const cs=cells.filter(c=>b.set.has(+c.textContent));if(!cs.length)return;
+  o.style.left=cs.reduce((s,c)=>s+c.offsetLeft+c.offsetWidth/2,0)/cs.length+'px';o.style.top=cs.reduce((s,c)=>s+c.offsetTop+c.offsetHeight/2,0)/cs.length+'px';board.appendChild(o)});
+ prev.clear();now.forEach(k=>prev.add(k))}
+new MutationObserver(renderR).observe($('picks'),{childList:true,characterData:true,subtree:true});addEventListener('resize',renderR);renderR();
+/* BLACKJACK */
+const bb=$('bjBet'),box=document.createElement('div');let ch=+bb.value||1,sig='';
+const br=rack(d=>{ch=d});sel(br,ch);const ctl=bb.closest('.controls');box.className='bjbets';ctl.before(br,box);
+const spots=()=>[['bjBet','MISE'],...[...document.querySelectorAll('#sideBox input')].map(i=>[i.id,i.parentNode.firstChild.textContent.trim()])];
+const val=id=>+$(id).value||0,tot=()=>spots().reduce((s,[id])=>s+val(id),0);
+const setV=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input'));renderB()};
+function renderB(){const sp=spots(),s=sp.map(([id,t])=>id+t+val(id)).join();if(s===sig)return;sig=s;
+ box.innerHTML=sp.map(([id,t],i)=>{const v=val(id);return '<div class="pkspot'+(i?'':' main')+'" data-i="'+id+'">'+(v>0?stack(v,i?34:42)+'<button type="button" class="pkx" data-x="'+id+'" aria-label="Retirer la mise">×</button>':'<span class="pkplus">+</span>')+'<small>'+t+'</small></div>'}).join('')}
+box.onclick=e=>{if($('bjStart').disabled)return toast('Mise bloquée pendant la main.');const x=e.target.closest('[data-x]');if(x)return setV(x.dataset.x,0);
+ const s=e.target.closest('.pkspot');if(!s)return;const id=s.dataset.i,n=R(val(id)+ch);if(R(tot()-val(id)+n)>balance)return toast('Solde insuffisant !');setV(id,n);if(typeof sfx==='function')sfx(700,.05)};
+bb.addEventListener('input',renderB);setInterval(renderB,400);renderB();
+})();
 </script>
 </body>
 </html>
@@ -2958,7 +3043,7 @@ bal.parentNode.insertBefore(w,bal);
 const bb=document.createElement('button');bb.className='bankbtn';bb.id='bankBtn';bb.innerHTML='🏦 BANQUE<b id="bkBadge"></b>';
 w.appendChild(bb);w.appendChild(bal);
 const m=document.createElement('div');m.id='bankModal';
-m.innerHTML='<div class="bk"><h3>🏦 BANQUE ROYAL PALACE</h3><p id="bkInfo"></p><div class="bkrow"><span>Prêts en cours</span><b id="bkN"></b></div><div class="bkrow"><span>Dette à rembourser</span><b id="bkD"></b></div>'
+m.innerHTML='<div class="bk"><h3>🏦 BANQUE OBSIDIA PALACE</h3><p id="bkInfo"></p><div class="bkrow"><span>Prêts en cours</span><b id="bkN"></b></div><div class="bkrow"><span>Dette à rembourser</span><b id="bkD"></b></div>'
 +'<button class="goldbtn" id="bkBorrow"></button><button class="goldbtn" id="bkRep1"></button><button class="goldbtn" id="bkRepAll">TOUT RENDRE</button><button class="goldbtn" id="bkNew" style="display:none">NOUVELLE PARTIE ('+START+' €)</button><button class="goldbtn" id="bkClose">FERMER</button></div>';
 document.body.appendChild(m);
 $('bkBorrow').textContent='EMPRUNTER '+fmt(LOAN);$('bkRep1').textContent='RENDRE 1 PRÊT ('+fmt(LOAN)+')';
@@ -3079,6 +3164,32 @@ const bank=()=>window.__bank||{get:()=>({loans:0,since:0}),set(){}};
 const inGame=()=>{try{return busy||(typeof bjActive!=='undefined'&&bjActive)}catch(e){return false}};
 const eur=n=>{try{return fmt(n)}catch(e){return Number(n).toFixed(2)+' €'}};
 const bonusFor=sv=>{const h=(Date.now()-(sv.t||Date.now()))/36e5;return h<1/6?0:h<2?2:h<12?5:h<48?15:40};
+
+/* ===== Comptes en ligne (Firebase, via l'API REST) ===== */
+const FB={key:"AIzaSyDuFiLoDXnt_Rx1kcKWDhHeF1cKv90vmj8",project:"obsidia-palace"};
+let cloud=null,cache=null,cloudOff=false,loadingC=false,lastC=0,busyC=false;
+async function sha(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const emailFor=async n=>'u'+(await sha('obsidia:'+n.toLowerCase())).slice(0,30)+'@obsidia-palace.app';
+async function idt(path,body){const r=await fetch('https://identitytoolkit.googleapis.com/v1/'+path+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok){const e=new Error((j.error&&j.error.message)||'ERREUR');e.code=String(e.message).split(' ')[0];throw e}return j}
+function setSession(j,name){cloud={uid:j.localId||j.user_id,refresh:j.refreshToken||j.refresh_token,token:j.idToken||j.id_token,exp:Date.now()+(+(j.expiresIn||j.expires_in)||3600)*1000,name};store.set('cloud',{uid:cloud.uid,refresh:cloud.refresh,name})}
+async function getTok(){if(cloud.token&&cloud.exp-60000>Date.now())return cloud.token;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(cloud.refresh)});
+ const j=await r.json();if(!r.ok){const e=new Error('SESSION');e.code='SESSION';throw e}
+ cloud.token=j.id_token;cloud.refresh=j.refresh_token;cloud.exp=Date.now()+(+j.expires_in||3600)*1000;store.set('cloud',{uid:cloud.uid,refresh:cloud.refresh,name:cloud.name});return cloud.token}
+const docUrl=()=>'https://firestore.googleapis.com/v1/projects/'+FB.project+'/databases/(default)/documents/saves/'+cloud.uid;
+const toFields=(sv,name)=>({fields:{name:{stringValue:name},b:{doubleValue:+sv.b},p:{doubleValue:+sv.p},l:{integerValue:String(Math.round(sv.l||0))},s:{integerValue:String(Math.round(sv.s||0))},t:{integerValue:String(Math.round(sv.t))}}});
+async function cloudGet(){const t=await getTok();const r=await fetch(docUrl(),{headers:{Authorization:'Bearer '+t}});if(r.status===404)return null;
+ const j=await r.json();if(!r.ok){const e=new Error('Firestore '+r.status);e.code='FS'+r.status;throw e}
+ const f=j.fields||{},n=k=>f[k]?+(f[k].doubleValue!==undefined?f[k].doubleValue:f[k].integerValue):0;
+ return{name:f.name&&f.name.stringValue,b:n('b'),p:n('p'),l:n('l'),s:n('s'),t:n('t')}}
+async function cloudPut(sv){const t=await getTok();const r=await fetch(docUrl(),{method:'PATCH',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(toFields(sv,cloud.name))});
+ if(!r.ok){const e=new Error('Firestore '+r.status);e.code='FS'+r.status;throw e}}
+function cloudSync(sv,keep){if(!cloud)return;const now=Date.now();
+ if(keep){if(cloud.token&&cloud.exp>now+30000)fetch(docUrl(),{method:'PATCH',keepalive:true,headers:{Authorization:'Bearer '+cloud.token,'Content-Type':'application/json'},body:JSON.stringify(toFields(sv,cloud.name))}).catch(()=>{});return}
+ if(busyC||now-lastC<15000)return;lastC=now;busyC=true;cloudPut(sv).catch(()=>{lastC=0}).finally(()=>{busyC=false})}
+const getSave=()=>cloud?cache:store.get(saveKey(user));
+function delSave(){if(cloud){cache=null;getTok().then(t=>fetch(docUrl(),{method:'DELETE',headers:{Authorization:'Bearer '+t}})).catch(()=>{})}else store.del(saveKey(user))}
 const st=document.createElement('style');
 st.textContent='#rpMenu{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#5a2552 0,#150c1f 55%,#07060d 100%)}#rpMenu[hidden]{display:none}'
 +'.rpBox{width:min(94vw,400px);text-align:center;padding:26px 22px;border:2px solid #d8b15d;border-radius:14px;background:linear-gradient(145deg,#2a1d33,#100c18);box-shadow:0 0 40px #000,0 0 30px #e6a83c44;font-family:Arial}'
@@ -3091,7 +3202,7 @@ st.textContent='#rpMenu{position:fixed;inset:0;z-index:200;display:grid;place-it
 document.head.appendChild(st);
 const ov=document.createElement('div');ov.id='rpMenu';
 ov.innerHTML=`<div class="rpBox">
-<h2>ROYAL PALACE</h2><small>LOS ANGELES • CASINO CLUB</small>
+<h2>OBSIDIA PALACE</h2><small>LOS ANGELES • CASINO CLUB</small>
 <div id="rpV_login"><div style="display:flex;gap:8px;margin-bottom:8px"><button class="goldbtn" id="rpTabIn" style="flex:1;margin:0">SE CONNECTER</button><button class="goldbtn" id="rpTabUp" style="flex:1;margin:0">S’INSCRIRE</button></div>
 <p id="rpHint"></p>
 <input id="rpName" maxlength="16" placeholder="Pseudo" autocomplete="username">
@@ -3108,15 +3219,15 @@ ov.innerHTML=`<div class="rpBox">
 <div class="rpMsg" id="rpMsg"></div>
 <p class="label" style="margin:0">JETONS VIRTUELS • SANS VALEUR RÉELLE</p></div>`;
 document.body.appendChild(ov);
-function save(){if(!user||!playing)return;try{const b=bank().get();store.set(saveKey(user),{b:balance,p:window.__peakBalance||balance,l:b.loans,s:b.since,t:Date.now()})}catch(e){}}
+function save(keep){if(!user||!playing)return;try{const b=bank().get(),sv={b:balance,p:window.__peakBalance||balance,l:b.loans,s:b.since,t:Date.now()};if(cloud){cache=sv;cloudSync(sv,keep)}else store.set(saveKey(user),sv)}catch(e){}}
 function msg(t){el('rpMsg').textContent=t}
 function render(){
  ['login','menu','set'].forEach(v=>el('rpV_'+v).hidden=v!==view);msg('');
  if(view==='login'){const up=mode==='up';el('rpPass2').hidden=!up;el('rpTabIn').style.opacity=up?.5:1;el('rpTabUp').style.opacity=up?1:.5;
   el('rpPass').autocomplete=up?'new-password':'current-password';el('rpLog').textContent=up?'CRÉER MON COMPTE':'SE CONNECTER';
-  el('rpHint').textContent=up?'Choisis un pseudo et un mot de passe pour créer ton compte.':'Entre ton pseudo et ton mot de passe pour reprendre ta partie.'}
- if(view==='menu'){const sv=store.get(saveKey(user));el('rpHi').textContent='Bienvenue, '+user;
-  el('rpInfo').textContent=playing?('Solde actuel : '+eur(balance)):sv?('Solde : '+eur(sv.b)+' • dernière partie le '+new Date(sv.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(bonusFor(sv)?' • 🎁 Bonus de connexion : +'+eur(bonusFor(sv)):'')):'Aucune partie sauvegardée.';
+  el('rpHint').textContent=cloudOff?'Mode hors-ligne : ton compte reste sur cet appareil.':up?'Crée ton compte (mot de passe : 6 caractères minimum). Il marchera sur tous tes appareils.':'Entre ton pseudo et ton mot de passe pour reprendre ta partie.'}
+ if(view==='menu'){const sv=getSave();el('rpHi').textContent='Bienvenue, '+user;
+  el('rpInfo').textContent=loadingC?'Chargement de ta partie…':playing?('Solde actuel : '+eur(balance)):sv?('Solde : '+eur(sv.b)+' • dernière partie le '+new Date(sv.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(bonusFor(sv)?' • 🎁 Bonus de connexion : +'+eur(bonusFor(sv)):'')):'Aucune partie sauvegardée.';
   el('rpGo').textContent=playing?'▶ REPRENDRE':sv?'▶ CONTINUER':'▶ JOUER';
   el('rpNew').textContent=armNew?'⚠ CONFIRMER : ÉCRASER MA PARTIE':'✦ NOUVELLE PARTIE'}
  if(view==='set'){el('rpSfx').textContent=cfg.sfx?'ACTIVÉS':'COUPÉS';el('rpAnim').textContent=cfg.anim?'OUI':'NON';
@@ -3124,18 +3235,41 @@ function render(){
   el('rpDel').textContent=armDel?'⚠ CONFIRMER : EFFACER':'🗑 EFFACER MA SAUVEGARDE'}}
 const accKey=n=>'acc:'+n.toLowerCase();
 async function hashPw(p,salt){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function enter(n){store.set('last',n);user=n;armNew=false;view='menu';el('rpPass').value='';el('rpPass2').value='';render()}
+function enter(n){if(!cloud)store.set('last',n);user=n;armNew=false;view='menu';el('rpPass').value='';el('rpPass2').value='';render()}
+function cloudErr(e){const c=e&&e.code||'';
+ if(c==='EMAIL_EXISTS')return'Ce pseudo est déjà pris.';
+ if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c)){el('rpPass').value='';el('rpPass').focus();return'❌ Mot de passe incorrect (ou pseudo inconnu).'}
+ if(c==='WEAK_PASSWORD')return'Mot de passe : 6 caractères minimum.';
+ if(c==='TOO_MANY_ATTEMPTS_TRY_LATER')return'Trop d’essais, réessaie dans quelques minutes.';
+ if(c==='OPERATION_NOT_ALLOWED')return'La connexion par e-mail n’est pas activée dans Firebase.';
+ if(/^FS/.test(c))return'Erreur du serveur de sauvegarde ('+e.message+').';
+ return'Erreur de connexion ('+(e&&e.message||'?')+').'}
 async function auth(){
  const n=el('rpName').value.trim(),p=el('rpPass').value,up=mode==='up';
  if(n.length<2||n.length>16||!/^[\p{L}\p{N} _.-]+$/u.test(n))return msg('Pseudo : 2 à 16 caractères (lettres, chiffres, espaces).');
- if(p.length<4)return msg('Mot de passe : 4 caractères minimum.');
+ if(p.length<6)return msg('Mot de passe : 6 caractères minimum.');
+ if(up&&p!==el('rpPass2').value)return msg('Les mots de passe ne correspondent pas.');
  if(!window.crypto||!crypto.subtle)return msg('Ce navigateur ne permet pas la connexion sécurisée.');
- const acc=store.get(accKey(n)),us=store.get('users')||[],legacy=us.find(u=>u.toLowerCase()===n.toLowerCase());
+ const btn=el('rpLog');btn.disabled=true;
  try{
+  if(!cloudOff){
+   try{
+    const email=await emailFor(n),j=await idt(up?'accounts:signUp':'accounts:signInWithPassword',{email,password:p,returnSecureToken:true});
+    setSession(j,n);
+    let sv=await cloudGet();
+    if(sv&&sv.name)cloud.name=sv.name;
+    if(!sv){const loc=store.get(saveKey(n));sv=loc||(up?{b:START,p:START,l:0,s:0,t:Date.now()}:null);if(sv)await cloudPut(sv)}
+    store.set('cloud',{uid:cloud.uid,refresh:cloud.refresh,name:cloud.name});
+    cache=sv;return enter(cloud.name)
+   }catch(e){
+    cloud=null;cache=null;store.del('cloud');
+    if(!(e&&e.name==='TypeError'))return msg(cloudErr(e));
+    cloudOff=true;render();
+   }
+  }
+  const acc=store.get(accKey(n)),us=store.get('users')||[],legacy=us.find(u=>u.toLowerCase()===n.toLowerCase());
   if(up){
-   if(acc)return msg('Ce pseudo est déjà pris.');
-   if(legacy)return msg('Ce pseudo existe déjà : va dans « Se connecter », le mot de passe saisi sera enregistré.');
-   if(p!==el('rpPass2').value)return msg('Les mots de passe ne correspondent pas.');
+   if(acc||legacy)return msg('Ce pseudo est déjà pris.');
    const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
    if(!store.set(accKey(n),{name:n,salt,h:await hashPw(p,salt)})||!store.set('users',us.concat(n)))return msg('Sauvegarde impossible sur ce navigateur.');
    return enter(n)}
@@ -3145,30 +3279,32 @@ async function auth(){
    store.set(accKey(n),{name:legacy,salt,h:await hashPw(p,salt)});return enter(legacy)}
   if(await hashPw(p,acc.salt)!==acc.h){el('rpPass').value='';el('rpPass').focus();return msg('❌ Mot de passe incorrect.')}
   enter(acc.name)
- }catch(e){msg('Erreur de connexion.')}}
+ }catch(e){msg('Erreur de connexion.')}finally{btn.disabled=false}}
 function hide(){ov.hidden=true;showScreen('home');save()}
 function apply(sv){balance=Number.isFinite(+sv.b)?+sv.b:START;window.__peakBalance=+sv.p||balance;bank().set({loans:sv.l||0,since:sv.s||0});try{auto=0}catch(e){}updateBalance();playing=true;hide()}
 el('rpLog').onclick=auth;el('rpPass').onkeydown=el('rpPass2').onkeydown=el('rpName').onkeydown=e=>{if(e.key==='Enter')auth()};
 el('rpTabIn').onclick=()=>{mode='in';render()};el('rpTabUp').onclick=()=>{mode='up';render()};
-el('rpGo').onclick=()=>{if(playing)return hide();const sv=store.get(saveKey(user));if(sv){const g=bonusFor(sv);apply(sv);if(g>0){balance=__R(balance+g);updateBalance();save();toast('🎁 Bonus de connexion : +'+eur(g))}}else apply({b:START,p:START,l:0,s:0})};
-el('rpNew').onclick=()=>{const sv=store.get(saveKey(user));if(inGame())return msg('Termine ta partie en cours d’abord.');
+el('rpGo').onclick=()=>{if(playing)return hide();if(loadingC)return;const sv=getSave();if(sv){const g=bonusFor(sv);apply(sv);if(g>0){balance=__R(balance+g);updateBalance();save();toast('🎁 Bonus de connexion : +'+eur(g))}}else apply({b:START,p:START,l:0,s:0})};
+el('rpNew').onclick=()=>{if(loadingC)return;const sv=getSave();if(inGame())return msg('Termine ta partie en cours d’abord.');
  if((sv||playing)&&!armNew){armNew=true;return render()}armNew=false;apply({b:START,p:START,l:0,s:0})};
 el('rpSet').onclick=()=>{armNew=false;armDel=false;view='set';render()};
 el('rpBack').onclick=()=>{armDel=false;view='menu';render()};
-el('rpOut').onclick=()=>{if(inGame())return msg('Termine ta partie en cours d’abord.');save();playing=false;user=null;armNew=false;store.del('last');view='login';render()};
+el('rpOut').onclick=()=>{if(inGame())return msg('Termine ta partie en cours d’abord.');save(true);playing=false;user=null;cloud=null;cache=null;armNew=false;store.del('last');store.del('cloud');view='login';render()};
 el('rpSfx').onclick=()=>{cfg.sfx=!cfg.sfx;store.set('cfg',cfg);render()};
 el('rpAnim').onclick=()=>{cfg.anim=!cfg.anim;store.set('cfg',cfg);document.body.classList.toggle('rpNoAnim',!cfg.anim);render()};
 el('rpMus').onclick=()=>{el('mus').click();setTimeout(render,80)};
-el('rpDel').onclick=()=>{if(!armDel){armDel=true;return render()}armDel=false;store.del(saveKey(user));render();msg('Sauvegarde effacée.')};
+el('rpDel').onclick=()=>{if(!armDel){armDel=true;return render()}armDel=false;delSave();render();msg('Sauvegarde effacée.')};
 document.body.classList.toggle('rpNoAnim',!cfg.anim);
 const s0=window.sfx;if(typeof s0==='function')window.sfx=function(){return cfg.sfx?s0.apply(this,arguments):undefined};
 const hb=document.createElement('button');hb.className='bankbtn';hb.textContent='☰ MENU';
 hb.onclick=()=>{if(!user)return;save();armNew=false;view='menu';ov.hidden=false;render()};
 const bk=el('bankBtn');(bk?bk.parentNode:document.querySelector('header')).insertBefore(hb,bk||null);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&playing&&!ov.hidden)hide()});
-setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-const last=store.get('last');if(last){user=last;view='menu'}
-render();
+setInterval(()=>save(),3000);addEventListener('pagehide',()=>save(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+const ses=store.get('cloud'),last=store.get('last');
+if(ses&&ses.uid&&ses.refresh){cloud={uid:ses.uid,refresh:ses.refresh,token:null,exp:0,name:ses.name};user=ses.name;view='menu';loadingC=true;render();
+ cloudGet().then(sv=>{cache=sv;loadingC=false;render()}).catch(e=>{cloud=null;cache=null;user=null;loadingC=false;store.del('cloud');view='login';if(e&&e.name==='TypeError')cloudOff=true;render();msg(e&&e.name==='TypeError'?'Hors-ligne : reconnecte-toi.':'Session expirée, reconnecte-toi.')})}
+else{if(last){user=last;view='menu'}render()}
 }catch(e){console.error('rp-menu',e)}})();
 </script>
 
