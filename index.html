@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ROYAL PALACE — Casino V61</title>
-<meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood. Menu principal avec connexion par pseudo, continuer ou nouvelle partie, paramètres et sauvegarde automatique.">
+<meta name="claude:search" content="Casino en français en argent fictif (€) : machine à sous, roulette avec bille et mains, blackjack avec split, double et side bets. Décor doré, ambiance Hollywood. Menu principal avec inscription et connexion par pseudo et mot de passe, continuer ou nouvelle partie, paramètres et sauvegarde automatique, bonus de connexion et cagnotte du bonus affichée en bas.">
 <style>
 :root{--gold:#f7d27a;--gold2:#b77b26;--red:#c52e43;--bg:#080811;--panel:#171321;--muted:#b9aec0}
 *{box-sizing:border-box}
@@ -494,7 +494,7 @@ async function playHuff(M,g,total){const R=runHuff(M,g),L=['','🌾','🪵','�
  m.textContent="Les maisons s'effondrent !";let win=0,j=0;
  for(let i=0;i<15;i++){const r=Math.floor(i/5),c=i%5,l=R.F[r][c],e=cs[i];if(!l){e.style.opacity=.25;continue}
   await e.animate([{transform:'none',opacity:1},{transform:'rotate(28deg) translateY(16px) scale(.55)',opacity:.1}],{duration:330}).finished;
-  const v=__W(total*R.prizes[r][c]);win+=v;e.innerHTML='<div style="text-align:center;font-size:12px;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000;line-height:1.1">'+COIN+fmt(v)+'</div>';pop(e);sfx(480+j*45,.12);j++;$('chn').textContent='TOTAL : '+fmt(win);await wait(240)}
+  const v=__W(total*R.prizes[r][c]);win+=v;e.innerHTML='<div style="text-align:center;font-size:12px;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000;line-height:1.1">'+COIN+fmt(v)+'</div>';pop(e);sfx(480+j*45,.12);j++;$('chn').textContent='TOTAL : '+fmt(win);window.__potLive&&window.__potLive(win);await wait(240)}
  await wait(700);return finishBonus(d,win,m)}
 async function playBass(M,nsc,lb,nl,total){const n=FSN[nsc-3],R=runBass(M,n,nl);let sum=0,k=0,prev=n,pf=0,pm=1;rg.classList.add('sea');
  const bar=(f,mult,t,left)=>'<div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">'+[0,1,2,3].map(i=>'<span style="font-size:34px;display:inline-block;opacity:'+(i<f?1:.28)+';filter:'+(i<f?'drop-shadow(0 0 8px #ffd36b)':'grayscale(1)')+'">'+art('🧔')+'</span>').join('')+'<b style="font-size:20px;color:#ffe86a;text-shadow:0 0 10px #ff9a00">VALEURS x'+mult+'</b><span class="label">TOUR '+t+' • RESTANTS '+left+'</span></div>';
@@ -2942,7 +2942,7 @@ document.head.appendChild(st);
 <script id="v63-bank">
 (()=>{try{
 /* V63 — départ à 100 €, achat de bonus verrouillé (50 spins sans bonus), banque (10 prêts max) */
-const START=100,LOAN=100,MAXL=10,LOCK=50,BROKE=.2;
+const START=100,LOAN=100,MAXL=10,LOCK=50,BROKE=5;
 let loans=0,sinceBonus=0,bonusCount=0,shown=false;
 const st=document.createElement('style');
 st.textContent='.hdrR{display:flex;align-items:center;gap:10px}.bankbtn{border:1px solid #d6ae5b88;border-radius:30px;padding:9px 14px;background:#120f18;color:#f5d994;font:bold 12px Arial;cursor:pointer;white-space:nowrap}.bankbtn b{color:#ff8a8a;margin-left:6px}'
@@ -3074,16 +3074,17 @@ const START=100,P='rp:',el=id=>document.getElementById(id);
 const store={get(k){try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return null}},set(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(P+k)}catch(e){}}};
 const saveKey=n=>'save:'+n.toLowerCase();
 const cfg=Object.assign({sfx:true,anim:true},store.get('cfg')||{});
-let user=null,playing=false,armNew=false,armDel=false,view='login';
+let user=null,playing=false,armNew=false,armDel=false,view='login',mode='in';
 const bank=()=>window.__bank||{get:()=>({loans:0,since:0}),set(){}};
 const inGame=()=>{try{return busy||(typeof bjActive!=='undefined'&&bjActive)}catch(e){return false}};
 const eur=n=>{try{return fmt(n)}catch(e){return Number(n).toFixed(2)+' €'}};
+const bonusFor=sv=>{const h=(Date.now()-(sv.t||Date.now()))/36e5;return h<1/6?0:h<2?2:h<12?5:h<48?15:40};
 const st=document.createElement('style');
 st.textContent='#rpMenu{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#5a2552 0,#150c1f 55%,#07060d 100%)}#rpMenu[hidden]{display:none}'
 +'.rpBox{width:min(94vw,400px);text-align:center;padding:26px 22px;border:2px solid #d8b15d;border-radius:14px;background:linear-gradient(145deg,#2a1d33,#100c18);box-shadow:0 0 40px #000,0 0 30px #e6a83c44;font-family:Arial}'
 +'.rpBox h2{margin:0 0 4px;color:#ffe4a0;font:bold 26px Georgia,serif;letter-spacing:4px;text-shadow:0 0 14px #e6a83c88}.rpBox small{display:block;color:#e5b968;font:10px Arial;letter-spacing:5px;margin-bottom:18px}'
 +'.rpBox p{color:#d9c7a6;font-size:13px;line-height:1.5;margin:10px 0}.rpBox .goldbtn{display:block;width:100%;margin:10px 0}.rpBox input{width:100%;margin:8px 0}'
-+'.rpMsg{min-height:18px;color:#ff9c9c;font-size:12px;margin:6px 0}.rpChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}'
++'.rpMsg{min-height:20px;color:#ff7b7b;font:bold 14px Arial;margin:8px 0}.rpChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}'
 +'.rpChip{border:1px solid #8e6a3e;background:#120f19;color:#f5d994;padding:8px 14px;border-radius:20px;font:bold 12px Arial;cursor:pointer}'
 +'.rpRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;color:#f5d994;font-size:13px;text-align:left}.rpRow .goldbtn{width:auto;margin:0;padding:9px 14px}'
 +'body.rpNoAnim #stars,body.rpNoAnim .beam,body.rpNoAnim .bulbs{display:none}';
@@ -3091,10 +3092,12 @@ document.head.appendChild(st);
 const ov=document.createElement('div');ov.id='rpMenu';
 ov.innerHTML=`<div class="rpBox">
 <h2>ROYAL PALACE</h2><small>LOS ANGELES • CASINO CLUB</small>
-<div id="rpV_login"><p>Entre ton pseudo pour retrouver ta partie ou en commencer une.</p>
-<input id="rpName" maxlength="16" placeholder="Ton pseudo" autocomplete="off">
-<button class="goldbtn" id="rpLog">SE CONNECTER</button>
-<div id="rpUsersBox"><p class="label">JOUEURS SUR CET APPAREIL</p><div class="rpChips" id="rpChips"></div></div></div>
+<div id="rpV_login"><div style="display:flex;gap:8px;margin-bottom:8px"><button class="goldbtn" id="rpTabIn" style="flex:1;margin:0">SE CONNECTER</button><button class="goldbtn" id="rpTabUp" style="flex:1;margin:0">S’INSCRIRE</button></div>
+<p id="rpHint"></p>
+<input id="rpName" maxlength="16" placeholder="Pseudo" autocomplete="username">
+<input id="rpPass" type="password" maxlength="40" placeholder="Mot de passe">
+<input id="rpPass2" type="password" maxlength="40" placeholder="Confirmer le mot de passe" autocomplete="new-password">
+<button class="goldbtn" id="rpLog"></button></div>
 <div id="rpV_menu"><h3 id="rpHi" style="color:#ffe4a0;margin:0 0 6px;font-family:Georgia,serif"></h3><p id="rpInfo"></p>
 <button class="goldbtn" id="rpGo"></button><button class="goldbtn" id="rpNew"></button><button class="goldbtn" id="rpSet">⚙ PARAMÈTRES</button><button class="goldbtn" id="rpOut">👤 CHANGER DE JOUEUR</button></div>
 <div id="rpV_set"><h3 style="color:#ffe4a0;margin:0 0 10px;font-family:Georgia,serif">⚙ PARAMÈTRES</h3>
@@ -3109,22 +3112,45 @@ function save(){if(!user||!playing)return;try{const b=bank().get();store.set(sav
 function msg(t){el('rpMsg').textContent=t}
 function render(){
  ['login','menu','set'].forEach(v=>el('rpV_'+v).hidden=v!==view);msg('');
- if(view==='login'){const us=store.get('users')||[];el('rpUsersBox').hidden=!us.length;el('rpChips').innerHTML='';
-  us.forEach(n=>{const b=document.createElement('button');b.className='rpChip';b.textContent=n;b.onclick=()=>login(n);el('rpChips').appendChild(b)})}
+ if(view==='login'){const up=mode==='up';el('rpPass2').hidden=!up;el('rpTabIn').style.opacity=up?.5:1;el('rpTabUp').style.opacity=up?1:.5;
+  el('rpPass').autocomplete=up?'new-password':'current-password';el('rpLog').textContent=up?'CRÉER MON COMPTE':'SE CONNECTER';
+  el('rpHint').textContent=up?'Choisis un pseudo et un mot de passe pour créer ton compte.':'Entre ton pseudo et ton mot de passe pour reprendre ta partie.'}
  if(view==='menu'){const sv=store.get(saveKey(user));el('rpHi').textContent='Bienvenue, '+user;
-  el('rpInfo').textContent=playing?('Solde actuel : '+eur(balance)):sv?('Solde : '+eur(sv.b)+' • dernière partie le '+new Date(sv.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'Aucune partie sauvegardée.';
+  el('rpInfo').textContent=playing?('Solde actuel : '+eur(balance)):sv?('Solde : '+eur(sv.b)+' • dernière partie le '+new Date(sv.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(bonusFor(sv)?' • 🎁 Bonus de connexion : +'+eur(bonusFor(sv)):'')):'Aucune partie sauvegardée.';
   el('rpGo').textContent=playing?'▶ REPRENDRE':sv?'▶ CONTINUER':'▶ JOUER';
   el('rpNew').textContent=armNew?'⚠ CONFIRMER : ÉCRASER MA PARTIE':'✦ NOUVELLE PARTIE'}
  if(view==='set'){el('rpSfx').textContent=cfg.sfx?'ACTIVÉS':'COUPÉS';el('rpAnim').textContent=cfg.anim?'OUI':'NON';
   el('rpMus').textContent=/Couper/.test(el('mus').textContent)?'COUPER':'LANCER';
   el('rpDel').textContent=armDel?'⚠ CONFIRMER : EFFACER':'🗑 EFFACER MA SAUVEGARDE'}}
-function login(n){n=String(n).trim();if(n.length<2||n.length>16||!/^[\p{L}\p{N} _.-]+$/u.test(n))return msg('Pseudo : 2 à 16 caractères (lettres, chiffres, espaces).');
- const us=store.get('users')||[];if(!us.some(u=>u.toLowerCase()===n.toLowerCase()))us.push(n);else n=us.find(u=>u.toLowerCase()===n.toLowerCase());
- if(!store.set('users',us))return msg('Sauvegarde impossible sur ce navigateur.');store.set('last',n);user=n;armNew=false;view='menu';render()}
+const accKey=n=>'acc:'+n.toLowerCase();
+async function hashPw(p,salt){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function enter(n){store.set('last',n);user=n;armNew=false;view='menu';el('rpPass').value='';el('rpPass2').value='';render()}
+async function auth(){
+ const n=el('rpName').value.trim(),p=el('rpPass').value,up=mode==='up';
+ if(n.length<2||n.length>16||!/^[\p{L}\p{N} _.-]+$/u.test(n))return msg('Pseudo : 2 à 16 caractères (lettres, chiffres, espaces).');
+ if(p.length<4)return msg('Mot de passe : 4 caractères minimum.');
+ if(!window.crypto||!crypto.subtle)return msg('Ce navigateur ne permet pas la connexion sécurisée.');
+ const acc=store.get(accKey(n)),us=store.get('users')||[],legacy=us.find(u=>u.toLowerCase()===n.toLowerCase());
+ try{
+  if(up){
+   if(acc)return msg('Ce pseudo est déjà pris.');
+   if(legacy)return msg('Ce pseudo existe déjà : va dans « Se connecter », le mot de passe saisi sera enregistré.');
+   if(p!==el('rpPass2').value)return msg('Les mots de passe ne correspondent pas.');
+   const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+   if(!store.set(accKey(n),{name:n,salt,h:await hashPw(p,salt)})||!store.set('users',us.concat(n)))return msg('Sauvegarde impossible sur ce navigateur.');
+   return enter(n)}
+  if(!acc){
+   if(!legacy)return msg('Pseudo inconnu. Inscris-toi d’abord.');
+   const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+   store.set(accKey(n),{name:legacy,salt,h:await hashPw(p,salt)});return enter(legacy)}
+  if(await hashPw(p,acc.salt)!==acc.h){el('rpPass').value='';el('rpPass').focus();return msg('❌ Mot de passe incorrect.')}
+  enter(acc.name)
+ }catch(e){msg('Erreur de connexion.')}}
 function hide(){ov.hidden=true;showScreen('home');save()}
 function apply(sv){balance=Number.isFinite(+sv.b)?+sv.b:START;window.__peakBalance=+sv.p||balance;bank().set({loans:sv.l||0,since:sv.s||0});try{auto=0}catch(e){}updateBalance();playing=true;hide()}
-el('rpLog').onclick=()=>login(el('rpName').value);el('rpName').onkeydown=e=>{if(e.key==='Enter')login(el('rpName').value)};
-el('rpGo').onclick=()=>{if(playing)return hide();const sv=store.get(saveKey(user));sv?apply(sv):apply({b:START,p:START,l:0,s:0})};
+el('rpLog').onclick=auth;el('rpPass').onkeydown=el('rpPass2').onkeydown=el('rpName').onkeydown=e=>{if(e.key==='Enter')auth()};
+el('rpTabIn').onclick=()=>{mode='in';render()};el('rpTabUp').onclick=()=>{mode='up';render()};
+el('rpGo').onclick=()=>{if(playing)return hide();const sv=store.get(saveKey(user));if(sv){const g=bonusFor(sv);apply(sv);if(g>0){balance=__R(balance+g);updateBalance();save();toast('🎁 Bonus de connexion : +'+eur(g))}}else apply({b:START,p:START,l:0,s:0})};
 el('rpNew').onclick=()=>{const sv=store.get(saveKey(user));if(inGame())return msg('Termine ta partie en cours d’abord.');
  if((sv||playing)&&!armNew){armNew=true;return render()}armNew=false;apply({b:START,p:START,l:0,s:0})};
 el('rpSet').onclick=()=>{armNew=false;armDel=false;view='set';render()};
@@ -3144,4 +3170,50 @@ setInterval(save,3000);addEventListener('pagehide',save);document.addEventListen
 const last=store.get('last');if(last){user=last;view='menu'}
 render();
 }catch(e){console.error('rp-menu',e)}})();
+</script>
+
+<script id="rp-pot">
+(()=>{try{
+/* Cagnotte du bonus : barre fixe en bas pendant tout le bonus (y compris pendant les spins) */
+const st=document.createElement('style');
+st.textContent='#rpPot{position:fixed;left:0;right:0;bottom:0;z-index:120;display:none;align-items:center;justify-content:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,#1a0f00f2,#3a2406ee);border-top:2px solid #ffd36b;box-shadow:0 -6px 24px #000a,0 -2px 20px #ffb02e66;font-family:Arial}#rpPot.on{display:flex}'
++'#rpPot small{color:#e5b968;font:bold 11px Arial;letter-spacing:3px}#rpPot b{color:#7dff8a;font:bold 24px Georgia,serif;text-shadow:0 0 12px #3f3}#rpPot.end b{color:#ffe08a;text-shadow:0 0 12px #ffb02e}#rpPot b.up{animation:rpUp .4s}@keyframes rpUp{40%{transform:scale(1.25)}}body.rpPotOn{padding-bottom:76px}';
+document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='rpPot';bar.innerHTML='<small id="rpPotL"></small><b id="rpPotV"></b>';document.body.appendChild(bar);
+const L=document.getElementById('rpPotL'),V=document.getElementById('rpPotV');
+let depth=0,pot=0,hideT=0,freeOn=false,liveOn=false,liveBase=0;
+window.__potLive=v=>{if(depth>0){if(!liveOn){liveOn=true;liveBase=pot}pot=__R(liveBase+v);upd(true)}};
+function upd(up){V.textContent='+'+fmt(pot);if(up){V.classList.remove('up');void V.offsetWidth;V.classList.add('up')}}
+function start(){clearTimeout(hideT);if(depth++===0){pot=0;liveOn=false;L.textContent='🏆 CAGNOTTE DU BONUS';bar.classList.remove('end');bar.classList.add('on');document.body.classList.add('rpPotOn');upd()}}
+function stop(){if(--depth>0)return;depth=0;L.textContent='🏆 TOTAL DU BONUS';bar.classList.add('end');upd(true);hideT=setTimeout(()=>{if(!depth){bar.classList.remove('on');document.body.classList.remove('rpPotOn')}},4500)}
+['playBonus','playHuff','playBass'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;
+ window[n]=function(){start();let r;try{r=o.apply(this,arguments)}catch(e){stop();throw e}return Promise.resolve(r).finally(stop)}});
+const op=window.payout;
+if(typeof op==='function')window.payout=function(n){const r=op.apply(this,arguments);if(depth>0&&n>0){if(liveOn){pot=__R(liveBase+n);liveOn=false}else pot=__R(pot+n);upd(true)}return r};
+/* la cagnotte du bas suit celle du chantier quand les maisons s'effondrent */
+try{let s=window.huffBlow.toString();const a="chn.textContent='CAGNOTTE DU BONUS : '+fmt(win);";if(s.includes(a)){s=s.split(a).join(a+"window.__potLive&&window.__potLive(win);");(0,eval)(s)}else console.warn('rp-pot: huffBlow non patché')}catch(e){console.error('rp-pot huffBlow',e)}
+/* connexions (combinaisons) pendant les tours du bonus du Loup : pause, surbrillance, petite musique, gain, cagnotte */
+const sp=window.__spin;
+if(typeof sp==='function')window.__spin=async function(ch,cs,M,g){
+ await sp.apply(this,arguments);
+ try{
+  const bet=window.__bt;
+  if(depth<=0||!bet||!M||!M.ways||typeof evalGrid!=='function')return;
+  const r=evalGrid(M,g,1);if(!r.wins.length||!(r.t>0))return;
+  const w=__W(bet*r.t),fs=getComputedStyle(cs[0]).fontSize,ov=[],seen={};
+  r.wins.forEach(x=>(x.cells||[]).forEach(([a,b])=>{seen[a*5+b]=1}));
+  Object.keys(seen).forEach(i=>{const c=cs[i];if(!c)return;const o=document.createElement('div');
+   o.style.cssText='position:absolute;z-index:7;display:grid;place-items:center;border-radius:8px;box-sizing:border-box;border:3px solid #fff3a0;background:linear-gradient(#fff8d6,#ffd36b);box-shadow:0 0 18px 6px #ffd36b;font-size:'+fs+';left:'+c.offsetLeft+'px;top:'+c.offsetTop+'px;width:'+c.offsetWidth+'px;height:'+c.offsetHeight+'px';
+   o.innerHTML=EM(M,g[Math.floor(i/5)][i%5]);ch.appendChild(o);o.animate([{transform:'scale(.7)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:450,easing:'ease-out'});ov.push(o)});
+  payout(w);
+  try{banner('CONNEXION ! +'+fmt(w))}catch(e){}
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>{try{sfx(f,.14)}catch(e){}},k*110));
+  await wait(1500);
+  ov.forEach(o=>o.remove());
+ }catch(e){console.error('rp-connexion',e)}};
+/* tours gratuits de la machine Royal : détectés via la barre de statut */
+const fb=document.getElementById('fsBar');
+if(fb)new MutationObserver(()=>{const f=/TOURS GRATUITS : \d+ restants/.test(fb.textContent||'');
+ if(f&&!freeOn){freeOn=true;start()}else if(!f&&freeOn){freeOn=false;stop()}}).observe(fb,{childList:true,characterData:true,subtree:true});
+}catch(e){console.error('rp-pot',e)}})();
 </script>
