@@ -3497,3 +3497,64 @@ const bk=el('bankBtn');(bk?bk.parentNode:document.querySelector('header')).inser
 }catch(e){console.error('rp-rank',e)}})();
 </script>
 
+
+<style>
+#rg{border-radius:14px;box-shadow:0 0 0 3px #c4122f,0 0 0 6px #f4f8ff,0 0 0 9px #126b3a,0 0 26px #ffd36b88}
+.xwheel{animation:xspin 1.1s linear infinite}@keyframes xspin{to{transform:rotateY(360deg)}}
+.xsnow{position:fixed;top:-20px;pointer-events:none;z-index:40;color:#fff;opacity:.7;animation:xfall linear infinite}@keyframes xfall{to{transform:translate(30px,105vh) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.xsnow{display:none}}
+</style>
+<script id="noel-wheel">
+(()=>{try{
+const M=MACH.find(m=>m.kind==='loup');
+/* NOËL : chapeaux, boules, loup-cerf */
+const hat=(x,y,s,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" stroke="#4a0610" stroke-width="1"><path d="M2 20C5 6 14 0 24 3C30 5 33 10 34 16C29 12 26 12 25 13L26 20Z" fill="#d5132f"/><rect x="0" y="18" width="29" height="7" rx="3.5" fill="#fff"/><circle cx="34" cy="17" r="4.5" fill="#fff"/></g>';
+const bauble=c=>'<rect x="27" y="0" width="10" height="7" rx="1.5" fill="#f2c445"/><circle cx="32" cy="35" r="28" fill="'+c+'" stroke="#ffe08a" stroke-width="2"/><path d="M12 30Q17 14 33 11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>';
+const antler='<path d="M22 20C16 15 14 9 15 2M16 10L8 7M18 15L9 16M42 20C48 15 50 9 49 2M48 10L56 7M46 15L55 16" stroke="#a8692c" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M19 25Q5 20 3 27Q11 34 21 30ZM45 25Q59 20 61 27Q53 34 43 30Z" fill="#8a5526" stroke="#3d220c"/>';
+const low=new Map(),high=new Set(['⛑️']),COL=['#c4122f','#126b3a','#1b5fb0','#7b2a9e'];
+MACH.forEach(m=>{(m.s||[]).forEach((s,i)=>{i<m.s.length/2?low.set(s[0],COL[i%4]):high.add(s[0])});(m.sp||[]).forEach(k=>high.add(k))});
+Object.keys(ART).forEach(e=>{const o=ART[e];if(!o)return;let f;
+ if(e==='🐺'||e==='wolfb')f=x=>'<g transform="translate(6.4 11) scale(.8)">'+x+'</g>'+antler;
+ else if(low.has(e))f=x=>bauble(low.get(e))+'<g transform="translate(9.6 13) scale(.7)">'+x+'</g>';
+ else if(high.has(e)||/^hs[1-5]$/.test(e))f=x=>x+hat(1,1,.72,-14);
+ else return;
+ ART[e]=typeof o==='string'?f(o):{toString:()=>f(String(o))}});
+try{loadMachine(cm)}catch(e){console.warn('noel',e)}
+for(let i=0;i<22;i++){const f=document.createElement('i');f.className='xsnow';f.textContent='❄';f.style.cssText='left:'+Math.random()*100+'vw;font-size:'+(8+Math.random()*10)+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+Math.random()*9+'s';document.body.appendChild(f)}
+/* JACKPOTS : objets au lieu de jetons */
+let n=0;
+const NAME={mini:'MINI',minor:'MINOR',major:'MAJOR',jmega:'MEGA',ultra:'ULTRA'},C={mini:['#d9f3ff','#1e8fe0','#083a6b'],minor:['#d4ffe9','#12a366','#04482b'],major:['#ffd0da','#e0143c','#640516'],jmega:['#efd9ff','#8e3ce6','#33086b'],ultra:['#ffffff','#5ce1ff','#0b4f78']};
+window.jcoin=(k,sz)=>{const c=C[k];if(!c)return'';const g='xg'+(++n),F='fill="url(#'+g+')" stroke="'+c[2]+'" stroke-width="2" stroke-linejoin="round"',Au='fill="#ffd24a" stroke="#7a4a00" stroke-width="1.5"';
+ const shape={
+ mini:'<rect x="27" y="3" width="10" height="7" '+Au+'/><circle cx="32" cy="29" r="20" '+F+'/><path d="M32 18v22M22 23l20 12M42 23L22 35" stroke="#fff" stroke-width="2"/>',
+ minor:'<circle cx="32" cy="47" r="5" '+Au+'/><path d="M32 5C16 7 19 32 9 44H55C45 32 48 7 32 5Z" '+F+'/><path d="M17 36H47" stroke="#ffd24a" stroke-width="4"/>',
+ major:'<rect x="11" y="23" width="42" height="28" rx="3" '+F+'/><rect x="8" y="17" width="48" height="10" rx="2" '+F+'/><path d="M28 17h8v34h-8zM32 17C18 16 17 2 25 4C30 6 32 17 32 17C32 17 34 6 39 4C47 2 46 16 32 17Z" '+Au+'/>',
+ jmega:'<path d="M32 1L40 18L60 20L45 33L50 52L32 42L14 52L19 33L4 20L24 18Z" '+F+'/><path d="M22 31L22 20L27 25L32 16L37 25L42 20L42 31Z" '+Au+'/>',
+ ultra:'<g class="rot slow" stroke="#ffe27a" stroke-width="2.5">'+[0,30,60,90,120,150].map(a=>'<path d="M32 -2V58" transform="rotate('+a+' 32 28)"/>').join('')+'</g><path d="M17 12H47L60 25L32 52L4 25Z" '+F+'/><path d="M4 25H60M17 12L23 25L32 52L41 25L47 12M23 25L32 12L41 25" stroke="#fff" stroke-width="1.6" fill="none"/>'}[k];
+ return '<svg viewBox="0 0 64 64" width="'+(sz||40)+'" height="'+(sz||40)+'" style="display:block;margin:auto;overflow:visible;filter:drop-shadow(0 0 6px '+c[1]+')"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+c[0]+'"/><stop offset=".5" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs>'+shape+'<path d="M3 50H61L57 56L61 63H3L7 56Z" '+Au+'/><text x="32" y="60.5" font-size="11" font-weight="900" font-family="Arial Black,Arial" text-anchor="middle" fill="#3a2200">'+NAME[k]+'</text></svg>'};
+/* ULTRA : jamais dans les maisons */
+for(const l in M.T)if(Array.isArray(M.T[l]))M.T[l]=M.T[l].filter(e=>e[0]!==1000&&e[0]!==M.jp.ultra);
+/* PIÈCE WHEEL : bois et plus, plus de chance si la maison est meilleure ; jamais en diamant */
+const CH={2:.01,3:.025,4:.05,5:.1},r0=runHuff;
+runHuff=function(m){const R=r0.apply(this,arguments);window.__wk=null;
+ if(m!==M)return R;
+ R.prizes.forEach(row=>row.forEach((p,i)=>{if(p>=M.jp.ultra)row[i]=M.jp.jmega}));
+ R.mult=R.prizes.reduce((a,row)=>a+row.reduce((x,y)=>x+(y||0),0),0);
+ const w=R.steps.find(s=>s.t==='wheel'),tier=w?w.tier:0;
+ if(tier<2&&!R.steps.some(s=>s.t==='jack'))for(let r=0;r<R.F.length&&!window.__wk;r++)for(let c=0;c<5;c++)if(!JMAP[R.prizes[r][c]]&&Math.random()<(CH[R.F[r][c]]||0)){window.__wk={cell:r*5+c,tier:tier+1};break}
+ return R};
+window.__wheelCoin=async e=>{window.__wk.shown=true;e.innerHTML='<svg class="xwheel" viewBox="0 0 64 64" width="46" height="46"><circle cx="32" cy="32" r="30" fill="#ffd24a" stroke="#7a4a00" stroke-width="3"/><circle cx="32" cy="32" r="24" fill="none" stroke="#c4122f" stroke-width="4" stroke-dasharray="9.4 9.4"/><text x="32" y="37" font-size="13" font-weight="900" font-family="Arial" text-anchor="middle" fill="#4a0610">WHEEL</text></svg>';banner('PIÈCE WHEEL !');sfx(880,.4);coinRain(25);await wait(1600)};
+patchFn('huffBlow',[['j+=list.length;','j+=list.length;if(window.__wk){const q=list.find(([r,c])=>r*5+c===window.__wk.cell);if(q)await __wheelCoin(cell(q[0],q[1]))}']]);
+const p0=playHuff;
+playHuff=async function(m,g,total){
+ let win=await p0.apply(this,arguments);const k=window.__wk;window.__wk=null;
+ if(!k||!k.shown)return win;
+ const t=k.tier,old=M.wheels[t],g2=forceGrid(M);
+ g2.forEach(row=>row.forEach((x,i)=>{if(x>=M.sa)row[i]=i%5}));
+ [[0,0],[1,2],[2,4]].forEach(([r,c])=>g2[r][c]=M.sa+1+t);
+ M.wheels[t]=old.filter(e=>e[0]!=='up'&&e[0]!=='mys');
+ try{banner('ROUE '+WNAME[t]+' !');await wait(1200);await spinAnim(M,g2,true);await wait(600);win+=await playHuff(M,g2,total)}
+ finally{M.wheels[t]=old}
+ return win};
+}catch(e){console.error('noel-wheel',e)}})();
+</script>
