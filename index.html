@@ -3098,7 +3098,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 $('bkBorrow').onclick=()=>{if(inGame())return toast('Termine ta partie en cours.');if(balance>=BROKE||loans>=MAXL)return;balance=__R(balance+LOAN);loans++;updateBalance();refresh();toast('Prêt de '+fmt(LOAN)+' accordé.');close()};
 const repay=n=>{if(inGame())return toast('Termine ta partie en cours.');n=Math.min(n,loans,Math.floor(balance/LOAN));if(n<1)return toast('Solde insuffisant pour rembourser.');balance=__R(balance-n*LOAN);loans-=n;updateBalance();refresh();toast(n+' prêt'+(n>1?'s':'')+' remboursé'+(n>1?'s':''))};
 $('bkRep1').onclick=()=>repay(1);$('bkRepAll').onclick=()=>repay(MAXL);
-$('bkNew').onclick=()=>{if(inGame())return;loans=0;sinceBonus=0;shown=false;window.__peakBalance=START;balance=START;auto=0;updateBalance();const c=document.querySelector('.bp [data-d="0.02"]');if(c)c.click();lockUI();refresh();close();toast('Nouvelle partie : '+fmt(START))};
+$('bkNew').onclick=()=>{if(inGame())return;window.__rankReset&&window.__rankReset();loans=0;sinceBonus=0;shown=false;window.__peakBalance=START;balance=START;auto=0;updateBalance();const c=document.querySelector('.bp [data-d="0.02"]');if(c)c.click();lockUI();refresh();close();toast('Nouvelle partie : '+fmt(START))};
 /* verrou d'achat de bonus */
 const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));lk.previousElementSibling.style.display='none';lk.style.display='none';$('buyBox').style.display='none';
 function lockUI(){const L=sinceBonus<LOCK;$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
@@ -3314,14 +3314,14 @@ el('rpLog').onclick=auth;el('rpPass').onkeydown=el('rpPass2').onkeydown=el('rpNa
 el('rpTabIn').onclick=()=>{mode='in';render()};el('rpTabUp').onclick=()=>{mode='up';render()};
 el('rpGo').onclick=()=>{if(playing)return hide();if(loadingC)return;const sv=getSave();if(sv){const g=bonusFor(sv);apply(sv);if(g>0){balance=__R(balance+g);updateBalance();save();toast('🎁 Bonus de connexion : +'+eur(g))}}else apply({b:START,p:START,l:0,s:0})};
 el('rpNew').onclick=()=>{if(loadingC)return;const sv=getSave();if(inGame())return msg('Termine ta partie en cours d’abord.');
- if((sv||playing)&&!armNew){armNew=true;return render()}armNew=false;apply({b:START,p:START,l:0,s:0})};
+ if((sv||playing)&&!armNew){armNew=true;return render()}armNew=false;window.__rankReset&&window.__rankReset(user);apply({b:START,p:START,l:0,s:0})};
 el('rpSet').onclick=()=>{armNew=false;armDel=false;view='set';render()};
 el('rpBack').onclick=()=>{armDel=false;view='menu';render()};
 el('rpOut').onclick=()=>{if(inGame())return msg('Termine ta partie en cours d’abord.');save(true);playing=false;user=null;cloud=null;cache=null;armNew=false;store.del('last');store.del('cloud');view='login';render()};
 el('rpSfx').onclick=()=>{cfg.sfx=!cfg.sfx;store.set('cfg',cfg);render()};
 el('rpAnim').onclick=()=>{cfg.anim=!cfg.anim;store.set('cfg',cfg);document.body.classList.toggle('rpNoAnim',!cfg.anim);render()};
 el('rpMus').onclick=()=>{el('mus').click();setTimeout(render,80)};
-el('rpDel').onclick=()=>{if(!armDel){armDel=true;return render()}armDel=false;delSave();render();msg('Sauvegarde effacée.')};
+el('rpDel').onclick=()=>{if(!armDel){armDel=true;return render()}armDel=false;window.__rankReset&&window.__rankReset(user);delSave();render();msg('Sauvegarde effacée.')};
 document.body.classList.toggle('rpNoAnim',!cfg.anim);
 const s0=window.sfx;if(typeof s0==='function')window.sfx=function(){return cfg.sfx?s0.apply(this,arguments):undefined};
 const hb=document.createElement('button');hb.className='bankbtn';hb.textContent='☰ MENU';
@@ -3416,12 +3416,14 @@ async function sync(read){
  const H={Authorization:'Bearer '+c.token,'Content-Type':'application/json'},mine=all[c.name.toLowerCase()];
  if(read){const r=await fetch(url+'?pageSize=300',{headers:H});if(!r.ok){online=false;why='erreur '+r.status;throw 0}const j=await r.json();others={};
   (j.documents||[]).forEach(d=>{try{const x=JSON.parse(d.fields.data.stringValue),key=x.name.toLowerCase();others[key]=x;
-   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w);s.t=Math.max(s.t||0,x.m[k].t||0);s.g=Math.max(s.g||0,x.m[k].g||0)}if(!a.bal)a.bal=x.bal;a.best=Math.max(a.best||0,x.best||0,x.bal||0);put('rp:stats',all)}}catch(e){}});online=true;loaded=c.uid}
+   if(key===c.name.toLowerCase()){const a=rec(c.name);if((x.r||0)<(a.r||0)){others[key]=a;return}if((x.r||0)>(a.r||0)){a.m={};a.bal=0;a.best=0;a.r=x.r}for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w);s.t=Math.max(s.t||0,x.m[k].t||0);s.g=Math.max(s.g||0,x.m[k].g||0)}if(!a.bal)a.bal=x.bal;a.best=Math.max(a.best||0,x.best||0,x.bal||0);put('rp:stats',all)}}catch(e){}});online=true;loaded=c.uid}
  const own=mine||all[c.name.toLowerCase()];
  if(own){const r=await fetch(url+'/'+c.uid,{method:'PATCH',headers:H,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(own)}}})});if(r.ok){dirty=false;others[c.name.toLowerCase()]=own}else online=false}
 }
 setInterval(()=>{const n=me();if(n){const r=all[n.toLowerCase()];if(!r||r.bal!==__R(balance))mark(()=>{})}},3000);
 setInterval(()=>{if(dirty)sync(false).catch(()=>{})},30000);
+/* nouvelle partie : on sort du top jusqu'à la prochaine mise */
+window.__rankReset=n=>{n=n||(get('rp:cloud')||{}).name||get('rp:last');if(!n)return;const r=rec(n);r.m={};r.bal=0;r.best=0;r.r=Date.now();others[n.toLowerCase()]=r;put('rp:stats',all);dirty=true;sync(false).catch(()=>{})};
 /* écran */
 const st=document.createElement('style');
 st.textContent='#rk{position:fixed;inset:0;z-index:210;overflow:auto;background:#0b0811f7;padding:max(14px,env(safe-area-inset-top)) 14px 30px;font-family:Arial;color:#f5e6c4}#rk[hidden]{display:none}#rk .w{max-width:460px;margin:auto}#rk h2{font:bold 24px Georgia,serif;color:#ffe4a0;margin:8px 0;text-align:center}#rk h3{font:bold 16px Georgia,serif;color:#e5b968;margin:18px 0 6px}#rk .tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#rk button{border:1px solid #8e6a3e;background:#171120;color:#f5d994;border-radius:20px;padding:9px 13px;font:bold 12px Arial;cursor:pointer}#rk button.on{background:#ffd36b;color:#1a1000}#rk .l{display:flex;gap:10px;padding:8px 10px;border-bottom:1px solid #ffffff1a}#rk .l span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rk .l.me{background:#ffd36b22}#rk p{font-size:12px;text-align:center;opacity:.75}';
@@ -3437,7 +3439,7 @@ function render(){
  names.forEach(([k,t])=>{const b=make('button',t,k===tab?'on':'');b.onclick=()=>{tab=k;render()};tabs.appendChild(b)});
  w.append(close,make('h2','🏆 Classements'),tabs);
  const vals=r=>tab==='all'?Object.values(r.m):[r.m[tab]||{}];
- const board=(title,f,show)=>{w.appendChild(make('h3',title));const top=rows.map(r=>[r.name,f(r)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const board=(title,f,show)=>{w.appendChild(make('h3',title));const top=rows.filter(r=>Object.values(r.m).some(s=>s.n>0)).map(r=>[r.name,f(r)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(!top.length)w.appendChild(make('p','Personne pour l’instant. Lance une partie !'));
   top.forEach(([n,v],i)=>{const l=make('div',null,'l'+(n.toLowerCase()===mine?' me':''));l.append(make('b',['🥇','🥈','🥉'][i]||i+1+'.'),make('span',n),make('b',show(v)));w.appendChild(l)})};
  if(tab==='all')board('Les plus riches (record)',r=>Math.max(r.best||0,r.bal||0),fmt);
