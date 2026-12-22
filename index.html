@@ -3421,7 +3421,8 @@ async function sync(read){
  if(own){const r=await fetch(url+'/'+c.uid,{method:'PATCH',headers:H,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(own)}}})});if(r.ok){dirty=false;others[c.name.toLowerCase()]=own}else online=false}
 }
 setInterval(()=>{const n=me();if(n){const r=all[n.toLowerCase()];if(!r||r.bal!==__R(balance))mark(()=>{})}},3000);
-setInterval(()=>{if(dirty)sync(false).catch(()=>{})},30000);
+setInterval(()=>{if(dirty)sync(false).catch(()=>{})},10000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)sync(false).catch(()=>{})});
 /* nouvelle partie : on sort du top jusqu'à la prochaine mise */
 window.__rankReset=n=>{try{sideTot=0;el('sideStat').textContent=''}catch(e){}n=n||(get('rp:cloud')||{}).name||get('rp:last');if(!n)return;const r=rec(n);r.m={};r.bal=0;r.best=0;r.r=Date.now();others[n.toLowerCase()]=r;put('rp:stats',all);dirty=true;sync(false).catch(()=>{})};
 /* écran */
