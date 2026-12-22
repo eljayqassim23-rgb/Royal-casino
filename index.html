@@ -3513,6 +3513,12 @@ const bauble=c=>'<rect x="27" y="0" width="10" height="7" rx="1.5" fill="#f2c445
 const antler='<path d="M22 20C16 15 14 9 15 2M16 10L8 7M18 15L9 16M42 20C48 15 50 9 49 2M48 10L56 7M46 15L55 16" stroke="#a8692c" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M19 25Q5 20 3 27Q11 34 21 30ZM45 25Q59 20 61 27Q53 34 43 30Z" fill="#8a5526" stroke="#3d220c"/>';
 const low=new Map(),high=new Set(['⛑️']),COL=['#c4122f','#126b3a','#1b5fb0','#7b2a9e'];
 MACH.forEach(m=>{(m.s||[]).forEach((s,i)=>{i<m.s.length/2?low.set(s[0],COL[i%4]):high.add(s[0])});(m.sp||[]).forEach(k=>high.add(k))});
+/* CASQUES -> CHAPEAUX DE NOËL */
+const SH='<ellipse cx="32" cy="57" rx="24" ry="3" fill="#0006"/><path d="M11 45C13 22 27 6 43 9C54 11 58 22 58 34L48 29C46 24 43 23 42 24L50 45Z" fill="#d5132f" stroke="#4a0610" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40C21 25 29 15 39 14" stroke="#ff7a86" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="6" y="41" width="50" height="14" rx="7" fill="#fff" stroke="#9fb4d0" stroke-width="2"/><circle cx="56" cy="36" r="7.5" fill="#fff" stroke="#9fb4d0" stroke-width="2"/>';
+ART['⛑️']=SPC(SH,'CHAPEAU',.68);ART.hatp=SH;high.delete('⛑️');
+const tr=t=>t.replace(/CASQUES/g,'CHAPEAUX').replace(/casques/g,'chapeaux').replace(/Casques/g,'Chapeaux').replace(/CASQUE/g,'CHAPEAU').replace(/casque/g,'chapeau').replace(/Casque/g,'Chapeau');
+const fix=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let x=el.nodeType===3?el:w.nextNode();for(;x;x=w.nextNode()){if(x.parentNode&&/^(SCRIPT|STYLE)$/.test(x.parentNode.nodeName))continue;const v=tr(x.data);if(v!==x.data)x.data=v}};
+new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?fix(m.target):m.addedNodes.forEach(fix))).observe(document.body,{subtree:true,childList:true,characterData:true});fix(document.body);
 Object.keys(ART).forEach(e=>{const o=ART[e];if(!o)return;let f;
  if(e==='🐺'||e==='wolfb')f=x=>'<g transform="translate(6.4 11) scale(.8)">'+x+'</g>'+antler;
  else if(low.has(e))f=x=>bauble(low.get(e))+'<g transform="translate(9.6 13) scale(.7)">'+x+'</g>';
