@@ -3508,13 +3508,13 @@ const bk=el('bankBtn');(bk?bk.parentNode:document.querySelector('header')).inser
 (()=>{try{
 const M=MACH.find(m=>m.kind==='loup');
 /* NOËL : chapeaux, boules, loup-cerf */
-const hat=(x,y,s,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" stroke="#4a0610" stroke-width="1"><path d="M2 20C5 6 14 0 24 3C30 5 33 10 34 16C29 12 26 12 25 13L26 20Z" fill="#d5132f"/><rect x="0" y="18" width="29" height="7" rx="3.5" fill="#fff"/><circle cx="34" cy="17" r="4.5" fill="#fff"/></g>';
+const hat=(x,y,s,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" stroke="#4a0610" stroke-width="1"><path d="M2 20C5 6 14 0 24 3C30 5 33 10 34 16C29 12 26 12 25 13L26 20Z" style="fill:var(--hat,#d5132f)"/><rect x="0" y="18" width="29" height="7" rx="3.5" fill="#fff"/><circle cx="34" cy="17" r="4.5" fill="#fff"/></g>';
 const bauble=c=>'<rect x="27" y="0" width="10" height="7" rx="1.5" fill="#f2c445"/><circle cx="32" cy="35" r="28" fill="'+c+'" stroke="#ffe08a" stroke-width="2"/><path d="M12 30Q17 14 33 11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>';
-const antler='<path d="M22 20C16 15 14 9 15 2M16 10L8 7M18 15L9 16M42 20C48 15 50 9 49 2M48 10L56 7M46 15L55 16" stroke="#a8692c" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M19 25Q5 20 3 27Q11 34 21 30ZM45 25Q59 20 61 27Q53 34 43 30Z" fill="#8a5526" stroke="#3d220c"/>';
+const antler='<g style="display:var(--ant,inline)"><path d="M22 20C16 15 14 9 15 2M16 10L8 7M18 15L9 16M42 20C48 15 50 9 49 2M48 10L56 7M46 15L55 16" stroke="#a8692c" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M19 25Q5 20 3 27Q11 34 21 30ZM45 25Q59 20 61 27Q53 34 43 30Z" fill="#8a5526" stroke="#3d220c"/></g><g style="display:var(--what,none)" transform="translate(16 2) scale(1.05)"><path d="M2 20C5 6 14 0 24 3C30 5 33 10 34 16L25 13L26 20Z" style="fill:var(--hat,#d5132f)"/><rect y="18" width="29" height="7" rx="3.5" fill="#fff"/><circle cx="34" cy="17" r="4.5" fill="#fff"/></g>';
 const low=new Map(),high=new Set(['⛑️']),COL=['#c4122f','#126b3a','#1b5fb0','#7b2a9e'];
 MACH.forEach(m=>{(m.s||[]).forEach((s,i)=>{i<m.s.length/2?low.set(s[0],COL[i%4]):high.add(s[0])});(m.sp||[]).forEach(k=>high.add(k))});
 /* CASQUES -> CHAPEAUX DE NOËL */
-const SH='<ellipse cx="32" cy="57" rx="24" ry="3" fill="#0006"/><path d="M11 45C13 22 27 6 43 9C54 11 58 22 58 34L48 29C46 24 43 23 42 24L50 45Z" fill="#d5132f" stroke="#4a0610" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40C21 25 29 15 39 14" stroke="#ff7a86" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="6" y="41" width="50" height="14" rx="7" fill="#fff" stroke="#9fb4d0" stroke-width="2"/><circle cx="56" cy="36" r="7.5" fill="#fff" stroke="#9fb4d0" stroke-width="2"/>';
+const SH='<ellipse cx="32" cy="57" rx="24" ry="3" fill="#0006"/><path d="M11 45C13 22 27 6 43 9C54 11 58 22 58 34L48 29C46 24 43 23 42 24L50 45Z" style="fill:var(--hat,#d5132f)" stroke="#4a0610" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 40C21 25 29 15 39 14" stroke="#ff7a86" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="6" y="41" width="50" height="14" rx="7" fill="#fff" stroke="#9fb4d0" stroke-width="2"/><circle cx="56" cy="36" r="7.5" fill="#fff" stroke="#9fb4d0" stroke-width="2"/>';
 ART['⛑️']=SPC(SH,'CHAPEAU',.68);ART.hatp=SH;high.delete('⛑️');
 const tr=t=>t.replace(/CASQUES/g,'CHAPEAUX').replace(/casques/g,'chapeaux').replace(/Casques/g,'Chapeaux').replace(/CASQUE/g,'CHAPEAU').replace(/casque/g,'chapeau').replace(/Casque/g,'Chapeau');
 const fix=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let x=el.nodeType===3?el:w.nextNode();for(;x;x=w.nextNode()){if(x.parentNode&&/^(SCRIPT|STYLE)$/.test(x.parentNode.nodeName))continue;const v=tr(x.data);if(v!==x.data)x.data=v}};
@@ -3526,7 +3526,6 @@ Object.keys(ART).forEach(e=>{const o=ART[e];if(!o)return;let f;
  else return;
  ART[e]=typeof o==='string'?f(o):{toString:()=>f(String(o))}});
 try{loadMachine(cm)}catch(e){console.warn('noel',e)}
-for(let i=0;i<22;i++){const f=document.createElement('i');f.className='xsnow';f.textContent='❄';f.style.cssText='left:'+Math.random()*100+'vw;font-size:'+(8+Math.random()*10)+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+Math.random()*9+'s';document.body.appendChild(f)}
 /* JACKPOTS : objets au lieu de jetons */
 let n=0;
 const NAME={mini:'MINI',minor:'MINOR',major:'MAJOR',jmega:'MEGA',ultra:'ULTRA'},C={mini:['#d9f3ff','#1e8fe0','#083a6b'],minor:['#d4ffe9','#12a366','#04482b'],major:['#ffd0da','#e0143c','#640516'],jmega:['#efd9ff','#8e3ce6','#33086b'],ultra:['#ffffff','#5ce1ff','#0b4f78']};
@@ -3567,7 +3566,7 @@ playHuff=async function(m,g,total){
 <script id="pere-noel">
 (()=>{try{
 /* pêcheur au casque jaune -> Père Noël */
-const hat='<path d="M15 27C17 10 32 2 45 8C55 12 57 20 56 30L47 22L49 27Z" fill="#d5132f" stroke="#4a0610" stroke-width="2"/><rect x="11" y="23" width="42" height="9" rx="4.5" fill="#fff" stroke="#9fb4d0"/><circle cx="55" cy="31" r="5.5" fill="#fff" stroke="#9fb4d0"/>';
+const hat='<path d="M15 27C17 10 32 2 45 8C55 12 57 20 56 30L47 22L49 27Z" style="fill:var(--hat,#d5132f)" stroke="#4a0610" stroke-width="2"/><rect x="11" y="23" width="42" height="9" rx="4.5" fill="#fff" stroke="#9fb4d0"/><circle cx="55" cy="31" r="5.5" fill="#fff" stroke="#9fb4d0"/>';
 ART['🧔']=SPC('<circle cx="32" cy="35" r="17" fill="#f2c0a0"/><path d="M13 36Q13 64 32 63Q51 64 51 36Q44 48 32 43Q20 48 13 36Z" fill="#fff" stroke="#9fb4d0" stroke-width="1.5"/><circle cx="25" cy="36" r="2.4" fill="#222"/><circle cx="39" cy="36" r="2.4" fill="#222"/><circle cx="32" cy="42" r="4" fill="#e8867a"/><path d="M32 46Q25 52 19 45Q27 42 32 45Q37 42 45 45Q39 52 32 46Z" fill="#fff" stroke="#9fb4d0"/>'+hat,'WILD',.68);
 try{loadMachine(cm)}catch(e){}
 /* croupier = Père Noël */
@@ -3575,6 +3574,31 @@ const s=document.querySelector('.dealerBox svg.dlr');if(!s)return;
 const col=(id,a,b)=>{const t=s.querySelectorAll('#'+id+' stop');if(t[0])t[0].setAttribute('stop-color',a);if(t.length>1)t[t.length-1].setAttribute('stop-color',b)};
 col('dlrV','#e3213c','#7d0718');col('dlrH','#ffffff','#cfd8e8');
 s.setAttribute('aria-label','Croupier Père Noël');s.querySelectorAll('[fill="#22222e"]').forEach(e=>e.setAttribute('fill','#c4122f'));
-s.insertAdjacentHTML('beforeend','<g stroke="#9fb4d0" stroke-width="1.2" fill="#fff"><path d="M92 62Q84 84 96 92Q94 106 108 108Q112 122 120 120Q128 122 132 108Q146 106 144 92Q156 84 148 62Q140 80 120 70Q100 80 92 62Z"/><path d="M120 72Q108 86 95 74Q108 66 120 71Q132 66 145 74Q132 86 120 72Z"/></g><ellipse cx="120" cy="81" rx="7" ry="3.5" fill="#8a1c28"/><circle cx="120" cy="68" r="6" fill="#e8867a"/><path d="M90 40C94 14 118 -2 144 8C162 16 166 34 164 52L150 32L150 42Z" fill="#d5132f" stroke="#4a0610" stroke-width="2"/><rect x="86" y="34" width="68" height="13" rx="6.5" fill="#fff" stroke="#9fb4d0"/><circle cx="164" cy="55" r="9" fill="#fff" stroke="#9fb4d0"/>');
+s.insertAdjacentHTML('beforeend','<g stroke="#9fb4d0" stroke-width="1.2" fill="#fff"><path d="M92 62Q84 84 96 92Q94 106 108 108Q112 122 120 120Q128 122 132 108Q146 106 144 92Q156 84 148 62Q140 80 120 70Q100 80 92 62Z"/><path d="M120 72Q108 86 95 74Q108 66 120 71Q132 66 145 74Q132 86 120 72Z"/></g><ellipse cx="120" cy="81" rx="7" ry="3.5" fill="#8a1c28"/><circle cx="120" cy="68" r="6" fill="#e8867a"/><path d="M90 40C94 14 118 -2 144 8C162 16 166 34 164 52L150 32L150 42Z" style="fill:var(--hat,#d5132f)" stroke="#4a0610" stroke-width="2"/><rect x="86" y="34" width="68" height="13" rx="6.5" fill="#fff" stroke="#9fb4d0"/><circle cx="164" cy="55" r="9" fill="#fff" stroke="#9fb4d0"/>');
 }catch(e){console.error('pere-noel',e)}})();
+</script>
+<style>#stars,.xsnow,#v8flash~canvas{display:none!important}
+#xskin{position:fixed;inset:0;z-index:9000;background:#000c;display:grid;place-items:center;padding:16px}
+#xskin>div{background:#2a1d3f;border:2px solid #ffd36b;border-radius:16px;padding:16px;width:min(100%,360px);max-height:85vh;overflow:auto;color:#fff;text-align:center}
+#xskin h4{margin:14px 0 6px}#xskin button{margin:3px;padding:9px 12px;border-radius:10px;border:2px solid #ffffff33;background:#1a1228;color:#fff;font-weight:700}
+#xskin button[aria-pressed=true]{border-color:#ffd36b;background:#7a1024}</style>
+<script id="skins">
+(()=>{try{
+/* plus de particules (pluie de pièces, confettis, débris) */
+window.coinRain=()=>{};window.confetti=()=>{};window.debris=()=>{};
+const s=document.querySelector('.dealerBox svg.dlr');
+if(s){const R='style="fill:var(--santa,#c4122f)"';s.innerHTML='<path d="M20 150C22 108 62 92 120 92s98 16 100 58Z" '+R+' stroke="#3a0008" stroke-width="2"/><path d="M108 100H132L136 150H104Z" fill="#fff"/><path d="M24 138H216V150H24Z" fill="#161016"/><rect x="106" y="134" width="28" height="16" rx="3" fill="#ffd36b"/><circle cx="120" cy="62" r="29" fill="#f4c3a2"/><path d="M88 62Q76 90 94 96Q92 114 108 112Q120 130 132 112Q148 114 146 96Q164 90 152 62Q140 82 120 72Q100 82 88 62Z" fill="#fff" stroke="#b8c8e0"/><path d="M120 74Q106 90 92 76Q106 68 120 73Q134 68 148 76Q134 90 120 74Z" fill="#fff" stroke="#b8c8e0"/><ellipse cx="120" cy="86" rx="7" ry="4" fill="#8a1c28"/><circle cx="109" cy="58" r="3.2" fill="#222"/><circle cx="131" cy="58" r="3.2" fill="#222"/><path d="M100 50q8-6 16 0M124 50q8-6 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="120" cy="69" r="7" fill="#e8776a"/><path d="M89 42C92 10 122-2 148 8C166 18 172 36 168 54L152 34L152 44Z" '+R+' stroke="#3a0008" stroke-width="2"/><rect x="84" y="36" width="72" height="14" rx="7" fill="#fff"/><circle cx="168" cy="56" r="10" fill="#fff"/><ellipse cx="68" cy="143" rx="15" ry="8" fill="#1d6b3a"/><ellipse cx="172" cy="143" rx="15" ry="8" fill="#1d6b3a"/>'}
+const SK={
+ hat:['Chapeaux',[['Rouge','#d5132f'],['Lutin vert','#14823f'],['Bleu glace','#1d6fd0'],['Doré','#c98a00']]],
+ wolf:['Le loup',[['Cerf','inline|none'],['Père Noël','none|inline'],['Cerf + chapeau','inline|inline'],['Classique','none|none']]],
+ santa:['Le croupier',[['Père Noël rouge','#c4122f'],['Père Noël vert','#14723a'],['Père Noël bleu','#1b4fa8']]]};
+let sel={hat:0,wolf:0,santa:0};try{Object.assign(sel,JSON.parse(localStorage.getItem('xskin')||'{}'))}catch(e){}
+const apply=()=>{const st=document.documentElement.style,v=k=>(SK[k][1][sel[k]]||SK[k][1][0])[1];st.setProperty('--hat',v('hat'));st.setProperty('--santa',v('santa'));const[a,h]=v('wolf').split('|');st.setProperty('--ant',a);st.setProperty('--what',h);try{localStorage.setItem('xskin',JSON.stringify(sel))}catch(e){}};
+const open=()=>{const o=document.createElement('div');o.id='xskin';const draw=()=>{o.innerHTML='<div><h3>SKINS</h3><div style="display:flex;justify-content:center;gap:12px">'+['hatp','🐺'].map(k=>art(k).replace('class="sy"','width="80" height="80"')).join('')+'</div>'+Object.entries(SK).map(([k,[t,l]])=>'<h4>'+t+'</h4>'+l.map((x,i)=>'<button data-k="'+k+'" data-i="'+i+'" aria-pressed="'+(sel[k]===i)+'">'+x[0]+'</button>').join('')).join('')+'<p><button data-x>Fermer</button></p></div>'};
+ o.onclick=e=>{const b=e.target.closest('button');if(e.target===o||(b&&'x'in b.dataset))return o.remove();if(b){sel[b.dataset.k]=+b.dataset.i;apply();draw()}};draw();document.body.appendChild(o)};
+apply();
+const ref=[...document.querySelectorAll('button')].find(b=>b.textContent.trim().toUpperCase()==='BLACKJACK');
+const btn=document.createElement('button');btn.id='xskinbtn';btn.type='button';btn.textContent='SKINS';btn.onclick=open;
+if(ref){btn.className=ref.className.replace('active','');ref.after(btn)}else document.body.appendChild(btn);
+}catch(e){console.error('skins',e)}})();
 </script>
