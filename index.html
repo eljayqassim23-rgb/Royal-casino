@@ -310,7 +310,7 @@ const K=[0.57, 0.312, 1],RTP=[0.945,0.932,0.962],FSW=1.74,FSN=[10,15,20],MS=[1,2
 const HT=[null,[[.5,40],[1,30],[2,20],[3,10]],[[1,35],[2,30],[4,20],[8,15]],[[2,35],[5,30],[10,20],[20,12],[5,3,1]],[[5,30],[10,30],[25,20],[50,12],[5,3,1],[15,3,1],[50,1.5,1],[250,.3,1]]];
 const MACH=[
 {n:'ROYAL SLOTS',kind:'royal',top:'★ JACKPOT ROYAL ★',c:'#ffd36b',nl:20,sp:['👑','🎰','🎁'],xw:[3,3,1.5],bonus:{type:'wheel',v:[2,2,3,3,5,5,8,10,15,20,40,100]},s:[['7️⃣',3,[5,25,200]],['💎',4,[5,20,100]],['🔔',6,[3,10,50]],['⭐',8,[2,8,30]],['🍇',10,[1,4,15]],['🍒',13,[.5,2,8]]]},
-{n:'SOUFFLE DU LOUP',kind:'loup',top:'🐺 LE GRAND MÉCHANT LOUP 🐺',c:'#ff7a3c',nl:1,ways:1,sp:['🐺','⛑️','🪚','🥇','🔷'],xw:[3,3.4,1.4,.5,.2],wheel:[['saw',24],['mega',18],['mansion',12],['fs',24],['mini',12],['minor',5],['major',2],['grand',.5]],jp:{mini:5,minor:15,major:50,grand:250},s:[['🏠',3,[.4,2,12]],['🐷',4,[.3,1.5,8]],['🍎',6,[.2,1,5]],['🧱',8,[.15,.6,3]],['🪵',10,[.1,.4,2]],['🌾',13,[.1,.3,1.5]]]},
+{n:'SOUFFLE DU LOUP',kind:'loup',top:'🐺 LE GRAND MÉCHANT LOUP 🐺',c:'#ff7a3c',nl:1,ways:1,sp:['🐺','⛑️','🪚','🥇','🔷'],xw:[3,3.4,1.9,.65,.26],wheel:[['saw',24],['mega',18],['mansion',12],['fs',24],['mini',12],['minor',5],['major',2],['grand',.5]],jp:{mini:5,minor:15,major:50,grand:250},s:[['🏠',3,[.4,2,12]],['🐷',4,[.3,1.5,8]],['🍎',6,[.2,1,5]],['🧱',8,[.15,.6,3]],['🪵',10,[.1,.4,2]],['🌾',13,[.1,.3,1.5]]]},
 {n:'GROSSE PÊCHE',kind:'fish',top:'🎣 GROSSE PÊCHE 🎣',c:'#38e1ff',nl:10,fid:4,sp:['🧔','🚤'],xw:[0,3],mv:[2,5,10,20,50,125,300,1000],mw:[40,29,18,10,1.6,.9,.45,.01],s:[['🔴',4,[5,20,200],.5],['🪝',5,[3,15,100]],['🦋',7,[2,10,50]],['🧰',7,[2,10,50]],['🐟',9,[1,5,20]],['A',12,[.5,2.5,10]],['K',12,[.5,2.5,10]],['Q',13,[.5,2.5,10]],['J',13,[.5,2.5,10]],['10',14,[.5,2.5,10]]]}];
 const R2=(x,k,d=10)=>Math.round(x*k*d)/d;
 MACH.forEach((M,i)=>{const n=M.s.length,k=M.kind==='fish'?1:K[i];M.wd=n;M.sa=n+1;M.fsw=FSW;M.sc=[2,10,50].map(x=>R2(x,k));
@@ -1681,6 +1681,48 @@ box.onclick=e=>{if(moving)return;if($('bjStart').disabled)return toast('Mise blo
  const s=e.target.closest('.pkspot');if(!s)return;const id=s.dataset.i,n=R(val(id)+ch);if(R(tot()-val(id)+n)>balance)return toast('Solde insuffisant !');
  hand(pile(br),ctr(s),ch,()=>setV(id,n))};
 bb.addEventListener('input',renderB);setInterval(()=>{if(!document.hidden)renderB()},900);renderB();
+})();
+</script>
+<style id="xmas">
+body{background:radial-gradient(circle at 50% 0,#14553a,#0a2017 55%,#2a070c)!important;background-attachment:fixed!important}
+#xg{position:fixed;left:0;right:0;top:0;height:8px;z-index:150;pointer-events:none;background:repeating-linear-gradient(90deg,#e8333f 0 12px,#ffd36b 12px 24px,#2fbf6a 24px 36px,#fff 36px 48px)}
+.xf{position:fixed;top:-20px;z-index:149;pointer-events:none;color:#fff;opacity:.7;animation:xf linear infinite}
+@keyframes xf{to{transform:translate3d(30px,110vh,0)}}
+.strip{background:repeating-linear-gradient(135deg,#fff 0 14px,#fdeaea 14px 28px)!important;border-top:6px solid #fff;box-shadow:inset 0 0 0 2px #c41e2e}
+.strip div{border-bottom:2px solid #2fbf6a55}
+#xm{position:fixed;top:calc(12px + env(safe-area-inset-top));right:8px;z-index:150;padding:9px 15px;border-radius:30px;background:linear-gradient(#c41e2e,#7a0d18);border:2px solid #ffd36b;color:#fff;font:bold 16px Arial;box-shadow:0 6px 16px #0008;pointer-events:none;animation:xb 2.5s ease-in-out infinite alternate}
+@keyframes xb{to{transform:translateY(5px)}}
+#xbtn{position:fixed;right:8px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:150;font-size:28px;width:56px;height:56px;border-radius:50%;background:#14553a;border:3px solid #ffd36b}
+#xc{position:fixed;inset:0;z-index:205;background:#07150ef5;overflow:auto;padding:20px;color:#fff;font-family:Arial;text-align:center}#xc[hidden]{display:none}
+#xc .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:16px auto}
+#xc button{padding:16px 0;border-radius:12px;border:2px dashed #ffd36b;background:#8d1420;color:#fff;font:bold 18px Georgia}
+#xc button:disabled{opacity:.4}#xc button.now{background:#e8333f;border-style:solid;box-shadow:0 0 18px #ffd36b}
+[id^=jl_]{border-radius:16px!important;border-width:3px!important;background:linear-gradient(160deg,#3a0d18,#0d2a1c)!important;box-shadow:inset 0 2px 0 #fff6,0 4px 10px #0007;padding:6px 4px!important}
+[id^=jl_] b{font:900 15px Georgia,serif!important;letter-spacing:2px;text-shadow:0 2px 0 #000,0 0 10px currentColor}
+[id^=jl_]::before{content:'❄';display:block;font-size:11px;color:#fff}
+[id^=jl_].hit{animation:xh .35s ease-in-out infinite alternate}
+@keyframes xh{to{transform:scale(1.12);filter:brightness(1.6)}}
+</style>
+<script>
+(()=>{const add=(t,id,h)=>{const e=document.createElement(t);if(id)e.id=id;if(h)e.textContent=h;document.body.appendChild(e);return e},$$=i=>document.getElementById(i);
+add('div','xg');
+for(let i=0;i<14;i++){const f=add('div',0,'❄');f.className='xf';f.style.cssText=`left:${i*7.3}%;font-size:${10+i%4*4}px;animation-duration:${8+i%5*2}s;animation-delay:-${i*1.3}s`}
+const m=add('div','xm'),b=$$('balance'),show=()=>m.textContent='🎅 '+b.textContent.replace('✦ ','');show();new MutationObserver(show).observe(b,{childList:true,characterData:true,subtree:true});
+try{MACH.forEach(M=>{M.top='🎄 '+M.top.replace(/★/g,'').trim()+' DE NOËL 🎄'})}catch(e){}
+const KEY='rp:xmas';let S={o:[],luck:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* chance : symboles bonus +15 % pendant les spins restants */
+let base=null;const luck=()=>{try{base=base||MACH.map(M=>M.cum&&M.cum.map(c=>c.slice()));MACH.forEach((M,i)=>{if(!base[i])return;const n=M.xw.length;M.cum.forEach((c,col)=>{const o=base[i][col];let a=0;o.forEach((v,j)=>{a+=(v-(j?o[j-1]:0))*(S.luck>0&&j>=o.length-n?1.15:1);c[j]=a})})})}catch(e){}};luck();
+const sp=$$('spinSlots');if(sp)new MutationObserver(l=>{if(sp.disabled&&S.luck>0&&l.some(x=>x.oldValue===null)){S.luck--;keep();if(!S.luck)luck()}}).observe(sp,{attributes:true,attributeFilter:['disabled'],attributeOldValue:true});
+/* calendrier : 1 case par jour, du 1er au 24 décembre */
+const gift=d=>d%3===0?{l:10}:{e:d===24?50:[5,10,15][d%3]};
+const c=add('div','xc');c.hidden=true;
+function draw(msg){const now=new Date(),today=now.getMonth()===11?now.getDate():0,y=now.getFullYear();
+ c.innerHTML='<h2>🎄 Calendrier de l’Avent</h2><p>'+(msg||'Une case par jour')+(S.luck?' · 🍀 '+S.luck+' spins':'')+'</p><div class="g"></div><button>✕ Fermer</button>';
+ const g=c.querySelector('.g');c.lastChild.onclick=()=>c.hidden=true;
+ for(let d=1;d<=24;d++){const x=document.createElement('button'),done=S.o.includes(y+'-'+d);x.textContent=done?'✅':d;x.disabled=done||d!==today;if(!x.disabled)x.className='now';
+  x.onclick=()=>{const menu=$$('rpMenu');if(menu&&!menu.hidden)return draw('Connecte-toi d’abord');const p=gift(d);S.o.push(y+'-'+d);if(p.l){S.luck+=p.l;luck()}else{balance+=p.e;updateBalance()}keep();draw(p.l?'🍀 Chance +15 % sur les symboles bonus pendant 10 spins':'🎁 +'+p.e+' €')};g.appendChild(x)}}
+add('button','xbtn','🎁').onclick=()=>{c.hidden=false;draw()};
 })();
 </script>
 </body>
