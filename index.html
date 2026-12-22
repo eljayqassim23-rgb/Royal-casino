@@ -1706,7 +1706,6 @@ body{background:radial-gradient(circle at 50% 0,#14553a,#0a2017 55%,#2a070c)!imp
 <script>
 (()=>{const add=(t,id,h)=>{const e=document.createElement(t);if(id)e.id=id;if(h)e.textContent=h;document.body.appendChild(e);return e},$$=i=>document.getElementById(i);
 add('div','xg');
-for(let i=0;i<14;i++){const f=add('div',0,'❄');f.className='xf';f.style.cssText=`left:${i*7.3}%;font-size:${10+i%4*4}px;animation-duration:${8+i%5*2}s;animation-delay:-${i*1.3}s`}
 const m=add('div','xm'),b=$$('balance'),show=()=>m.textContent='🎅 '+b.textContent.replace('✦ ','');show();new MutationObserver(show).observe(b,{childList:true,characterData:true,subtree:true});
 try{MACH.forEach(M=>{M.top='🎄 '+M.top.replace(/★/g,'').trim()+' DE NOËL 🎄'})}catch(e){}
 const KEY='rp:xmas';let S={o:[],luck:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
@@ -1718,9 +1717,9 @@ const sp=$$('spinSlots');if(sp)new MutationObserver(l=>{if(sp.disabled&&S.luck>0
 const gift=d=>d%3===0?{l:10}:{e:d===24?50:[5,10,15][d%3]};
 const c=add('div','xc');c.hidden=true;
 function draw(msg){const now=new Date(),today=now.getMonth()===11?now.getDate():0,y=now.getFullYear();
- c.innerHTML='<h2>🎄 Calendrier de l’Avent</h2><p>'+(msg||'Une case par jour')+(S.luck?' · 🍀 '+S.luck+' spins':'')+'</p><div class="g"></div><button>✕ Fermer</button>';
+ c.innerHTML='<h2>🎄 Calendrier de l’Avent</h2><p>'+(msg||'Ouvre toutes les cases jusqu’à aujourd’hui')+(S.luck?' · 🍀 '+S.luck+' spins':'')+'</p><div class="g"></div><button>✕ Fermer</button>';
  const g=c.querySelector('.g');c.lastChild.onclick=()=>c.hidden=true;
- for(let d=1;d<=24;d++){const x=document.createElement('button'),done=S.o.includes(y+'-'+d);x.textContent=done?'✅':d;x.disabled=done||d!==today;if(!x.disabled)x.className='now';
+ for(let d=1;d<=24;d++){const x=document.createElement('button'),done=S.o.includes(y+'-'+d);x.textContent=done?'✅':d;x.disabled=done||d>today;if(!x.disabled)x.className='now';
   x.onclick=()=>{const menu=$$('rpMenu');if(menu&&!menu.hidden)return draw('Connecte-toi d’abord');const p=gift(d);S.o.push(y+'-'+d);if(p.l){S.luck+=p.l;luck()}else{balance+=p.e;updateBalance()}keep();draw(p.l?'🍀 Chance +15 % sur les symboles bonus pendant 10 spins':'🎁 +'+p.e+' €')};g.appendChild(x)}}
 add('button','xbtn','🎁').onclick=()=>{c.hidden=false;draw()};
 })();
