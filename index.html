@@ -3065,7 +3065,7 @@ document.head.appendChild(st);
 <script id="v63-bank">
 (()=>{try{
 /* V63 — départ à 100 €, achat de bonus verrouillé (50 spins sans bonus), banque (10 prêts max) */
-const START=100,LOAN=100,MAXL=10,LOCK=50,BROKE=5;
+const START=100,LOAN=100,MAXL=10,LOCK=100,BROKE=5;
 let loans=0,sinceBonus=0,bonusCount=0,shown=false;
 const st=document.createElement('style');
 st.textContent='.hdrR{display:flex;align-items:center;gap:10px}.bankbtn{border:1px solid #d6ae5b88;border-radius:30px;padding:9px 14px;background:#120f18;color:#f5d994;font:bold 12px Arial;cursor:pointer;white-space:nowrap}.bankbtn b{color:#ff8a8a;margin-left:6px}'
@@ -3100,34 +3100,23 @@ const repay=n=>{if(inGame())return toast('Termine ta partie en cours.');n=Math.m
 $('bkRep1').onclick=()=>repay(1);$('bkRepAll').onclick=()=>repay(MAXL);
 $('bkNew').onclick=()=>{if(inGame())return;loans=0;sinceBonus=0;shown=false;window.__peakBalance=START;balance=START;auto=0;updateBalance();const c=document.querySelector('.bp [data-d="0.02"]');if(c)c.click();lockUI();refresh();close();toast('Nouvelle partie : '+fmt(START))};
 /* verrou d'achat de bonus */
-const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));lk.previousElementSibling.textContent='ROUE BONUS GARANTIE';$('buyBox').style.display='none';
-function lockUI(){const L=sinceBonus<LOCK;lk.textContent='🎡 '+Math.min(sinceBonus,LOCK)+' / '+LOCK+' SPINS SANS BONUS : à '+LOCK+', une roue te donne un bonus';$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
+const lk=document.createElement('div');lk.id='buyLock';$('buyBox').parentNode.insertBefore(lk,$('buyBox'));lk.previousElementSibling.style.display='none';lk.style.display='none';$('buyBox').style.display='none';
+function lockUI(){const L=sinceBonus<LOCK;$('buyBox').querySelectorAll('button').forEach(b=>{if(b.disabled!==L)b.disabled=L})}
 window.__bank={get:()=>({loans,since:sinceBonus}),set:o=>{loans=+o.loans||0;sinceBonus=+o.since||0;lockUI();refresh()}};
 const wrap=(n,f)=>{const o=window[n];if(typeof o!=='function'){console.warn('v63 manqué',n);return}window[n]=f(o)};
 ['playBonus','playHuff','playBass'].forEach(n=>wrap(n,o=>function(){bonusCount++;sinceBonus=0;lockUI();return o.apply(this,arguments)}));
 wrap('banner',o=>function(t){if(/TOURS GRATUITS/.test(String(t))){bonusCount++;sinceBonus=0;lockUI()}return o.apply(this,arguments)});
-async function pity(total,lb,nl){
- const M=MACH[cm];busy=true;$('spinSlots').disabled=true;auto=0;try{$('autoBtn').textContent='AUTO ∞'}catch(e){}
- let S,run;
- if(M.kind==='loup'){const B=BUY.loup;S=[0,1,0,2,1,0,3,1,0,2].map(i=>({l:i?B[i].l.toUpperCase().replace('SCIE DORÉE','SCIE DORÉE'):'6 CASQUES',o:B[i]}));S.forEach(x=>{if(x.o.l==='Scie')x.l='BONUS SAW'});
-  run=async o=>{const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await wait(900);return playHuff(M,g,total)}}
- else if(M.kind==='fish'){const B=BUY.fish;S=[0,0,0,0,0,1,1,1,2,2].map(i=>({l:B[i].l.toUpperCase(),o:B[i]}));run=o=>playBass(M,o.n,lb,nl,total)}
- else{S=[0,1,2,3,4,5].map(()=>({l:'ROUE DE LA FORTUNE',o:BUY.royal[0]}));run=()=>playBonus(M,total)}
- const n=S.length,seg=360/n,cols=['#c2185b','#1b6aa5','#d98e00','#16a085','#8e24aa','#e53935'],w=n>8?64:92,fs=n>8?10:12;
- const grad=S.map((x,i)=>cols[i%6]+' '+(i*seg)+'deg '+((i+1)*seg)+'deg').join(',');
- const labs=S.map((x,i)=>'<div style="position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate('+((i+.5)*seg)+'deg)"><div style="position:absolute;left:'+(-w/2)+'px;top:-128px;width:'+w+'px;text-align:center;font:bold '+fs+'px Arial;color:#fff;text-shadow:0 1px 3px #000;line-height:1.1">'+x.l+'</div></div>').join('');
- const d=modal('<h3>🎡 ROUE BONUS</h3><p style="font:13px Arial;color:#ffe9b0">'+LOCK+' spins sans bonus : la roue t’offre un bonus !</p><div style="position:relative;width:290px;height:290px;margin:14px auto"><div id="pwl" style="position:absolute;inset:0;border-radius:50%;background:conic-gradient('+grad+');border:6px solid #ffd36b;box-shadow:0 0 30px #ffb52e88,inset 0 0 20px #0008;transition:transform 5.5s cubic-bezier(.12,.7,.1,1)">'+labs+'</div><div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:26px solid #ff2448;border-bottom:0;filter:drop-shadow(0 2px 2px #000)"></div></div><button class="goldbtn" id="pgo">TOURNER LA ROUE</button>');
- await new Promise(r=>d.querySelector('#pgo').onclick=r);d.querySelector('#pgo').remove();
- const i=Math.floor(Math.random()*n),fin=360*6-(i+.5)*seg+(Math.random()-.5)*seg*.5;
- for(let k=0;k<14;k++)setTimeout(()=>{try{sfx(300+k*28,.05)}catch(e){}},k*380);
- requestAnimationFrame(()=>{d.querySelector('#pwl').style.transform='rotate('+fin+'deg)'});
- await wait(5800);try{banner(S[i].l+' !');flash('#ffe08a')}catch(e){}await wait(1500);d.remove();
- const win=await run(S[i].o);$('fsBar').textContent='ROUE BONUS : '+S[i].l+' • GAIN : +'+fmt(win)}
-wrap('spinNow',o=>async function(){
- const lb=Number($('slotBet').value),nl=+$('lineSel').value,tot=__R(lb*nl),ok=!busy&&lb>0&&tot<=balance,b0=bonusCount;
- let r;try{r=await o.apply(this,arguments)}finally{if(ok&&bonusCount===b0){sinceBonus++}lockUI()}
- if(ok&&bonusCount===b0&&sinceBonus>=LOCK&&!busy){const again=auto>0;try{await pity(tot,lb,nl);if(again&&balance>=tot){auto=Infinity;autoGo=true;$('autoBtn').textContent='STOP ∞';setTimeout(()=>{if(autoGo)$('spinSlots').click()},1200)}}catch(e){console.error('roue bonus',e)}finally{busy=false;$('spinSlots').disabled=false;lockUI()}}
- return r});
+ /* bonus garanti : au 100e spin sans bonus, le tirage contient forcément un bonus (rien d'affiché) */
+ let force=false;
+ wrap('grid',o=>function(M){const g=o.apply(this,arguments);if(!force)return g;force=false;
+  const mix=a=>a.sort(()=>Math.random()-.5);
+  if(M.kind==='loup')mix([...Array(15).keys()]).slice(0,6).forEach(i=>g[Math.floor(i/5)][i%5]=M.sa);
+  else mix([0,1,2,3,4]).slice(0,3).forEach(c=>g[Math.floor(Math.random()*3)][c]=M.sa);
+  return g});
+ wrap('spinNow',o=>async function(){
+  const lb=Number($('slotBet').value),nl=+$('lineSel').value,tot=__R(lb*nl),ok=!busy&&lb>0&&tot<=balance,b0=bonusCount;
+  if(ok&&sinceBonus>=LOCK-1)force=true;
+  try{return await o.apply(this,arguments)}finally{force=false;if(ok&&bonusCount===b0)sinceBonus++;lockUI()}});
 wrap('buyBonus',o=>function(){if(!busy&&sinceBonus<LOCK){lockUI();toast('Bonus verrouillé : encore '+(LOCK-sinceBonus)+' spin(s) sans bonus.');return}return o.apply(this,arguments)});
 wrap('loadMachine',o=>function(){const r=o.apply(this,arguments);lockUI();return r});
 lockUI();
@@ -3393,6 +3382,9 @@ if(fb)new MutationObserver(()=>{const f=/TOURS GRATUITS : \d+ restants/.test(fb.
 }catch(e){console.error('rp-pot',e)}})();
 </script>
 
+<script id="rp-saws">
+{const L=MACH[1],k=[.5,.2,.08];L.cum=L.cum.map(a=>{const w=a.map((x,i)=>x-(a[i-1]||0));k.forEach((f,j)=>w[L.sa+1+j]*=f);let s=0;return w.map(x=>s+=x)})}
+</script>
 <script id="rp-rank">
 (()=>{try{
 const el=id=>document.getElementById(id),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -3402,7 +3394,7 @@ const rec=n=>all[n.toLowerCase()]||(all[n.toLowerCase()]={name:n,bal:0,m:{}});
 const machine=()=>{const s=document.querySelector('.screen.active');return !s||s.id==='home'?null:s.id==='slots'?'s'+cm:s.id};
 const slot=(r,k)=>r.m[k]||(r.m[k]={n:0,w:0,t:0,g:0});
 let dirty=false;
-function mark(fn){const n=me();if(!n)return;const r=rec(n);fn(r);r.bal=__R(balance);put('rp:stats',all);dirty=true}
+function mark(fn){const n=me();if(!n)return;const r=rec(n);fn(r);r.bal=__R(balance);r.best=Math.max(r.best||0,r.bal,window.__peakBalance||0);put('rp:stats',all);dirty=true}
 /* une partie = le bouton de jeu qui se verrouille */
 [['spinSlots',()=>'s'+cm],['spinWheel',()=>'roulette'],['bjStart',()=>'blackjack']].forEach(([id,k])=>{const b=el(id);if(!b)return;
  new MutationObserver(l=>{if(l.some(x=>x.oldValue===null)&&b.disabled)mark(r=>slot(r,k()).n++)}).observe(b,{attributes:true,attributeFilter:['disabled'],attributeOldValue:true})});
@@ -3416,14 +3408,15 @@ setInterval(()=>{const now=Date.now(),d=Math.min(10,(now-last)/1000);last=now;co
  if(k&&!document.hidden&&(run||now-act<120000))mark(r=>{const s=slot(r,k);s.t=(s.t||0)+d})},5000);
 const dur=v=>{const m=Math.floor(v/60);return m<60?(m||'<1')+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 /* partage en ligne : collection "scores" */
-let online=false,others={};
+let online=false,others={},loaded=null,why='';
 const url='https://firestore.googleapis.com/v1/projects/obsidia-palace/databases/(default)/documents/scores';
 async function sync(read){
- const c=window.__rpCloud&&await window.__rpCloud();if(!c){online=false;return}
+ const c=window.__rpCloud&&await window.__rpCloud();if(!c){online=false;why='connecte-toi avec un compte en ligne';return}
+  if(loaded!==c.uid)read=true;
  const H={Authorization:'Bearer '+c.token,'Content-Type':'application/json'},mine=all[c.name.toLowerCase()];
- if(read){const r=await fetch(url+'?pageSize=300',{headers:H});if(!r.ok)throw 0;const j=await r.json();others={};
+ if(read){const r=await fetch(url+'?pageSize=300',{headers:H});if(!r.ok){online=false;why='erreur '+r.status;throw 0}const j=await r.json();others={};
   (j.documents||[]).forEach(d=>{try{const x=JSON.parse(d.fields.data.stringValue),key=x.name.toLowerCase();others[key]=x;
-   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w);s.t=Math.max(s.t||0,x.m[k].t||0);s.g=Math.max(s.g||0,x.m[k].g||0)}if(!a.bal)a.bal=x.bal;put('rp:stats',all)}}catch(e){}});online=true}
+   if(key===c.name.toLowerCase()){const a=rec(c.name);for(const k in x.m){const s=slot(a,k);s.n=Math.max(s.n,x.m[k].n);s.w=Math.max(s.w,x.m[k].w);s.t=Math.max(s.t||0,x.m[k].t||0);s.g=Math.max(s.g||0,x.m[k].g||0)}if(!a.bal)a.bal=x.bal;a.best=Math.max(a.best||0,x.best||0,x.bal||0);put('rp:stats',all)}}catch(e){}});online=true;loaded=c.uid}
  const own=mine||all[c.name.toLowerCase()];
  if(own){const r=await fetch(url+'/'+c.uid,{method:'PATCH',headers:H,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(own)}}})});if(r.ok){dirty=false;others[c.name.toLowerCase()]=own}else online=false}
 }
@@ -3447,11 +3440,11 @@ function render(){
  const board=(title,f,show)=>{w.appendChild(make('h3',title));const top=rows.map(r=>[r.name,f(r)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
   if(!top.length)w.appendChild(make('p','Personne pour l’instant. Lance une partie !'));
   top.forEach(([n,v],i)=>{const l=make('div',null,'l'+(n.toLowerCase()===mine?' me':''));l.append(make('b',['🥇','🥈','🥉'][i]||i+1+'.'),make('span',n),make('b',show(v)));w.appendChild(l)})};
- if(tab==='all')board('Les plus riches',r=>r.bal,fmt);
+ if(tab==='all')board('Les plus riches (record)',r=>Math.max(r.best||0,r.bal||0),fmt);
  board('Ceux qui ont joué le plus longtemps',r=>vals(r).reduce((a,s)=>a+(s.t||0),0),dur);
  board('Ceux qui ont le plus gagné au total',r=>__R(vals(r).reduce((a,s)=>a+(s.g||0),0)),fmt);
  board('Plus gros gain en une fois',r=>Math.max(0,...vals(r).map(s=>s.w||0)),fmt);
- w.appendChild(make('p',online?'Classement en ligne : tous les joueurs.':'Classement de cet appareil uniquement.'));
+ w.appendChild(make('p',online?'Classement en ligne : tous les joueurs.':'Classement de cet appareil uniquement'+(why?' ('+why+')':'')+'.'));
  ov.replaceChildren(w)}
 let me0=null;
 const btn=make('button','🏆 TOP 10','bankbtn');
