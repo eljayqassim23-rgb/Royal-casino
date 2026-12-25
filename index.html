@@ -1761,8 +1761,8 @@ const MEM={},FK=n=>'xfree:'+String(n||who()).toLowerCase();
 const F=()=>{const k=FK();if(MEM[k])return MEM[k];let v={used:0,bj:0,rl:0};try{Object.assign(v,JSON.parse(localStorage.getItem(k)))}catch(e){}return MEM[k]=v};
 const keepF=()=>{try{localStorage.setItem(FK(),JSON.stringify(F()))}catch(e){}};
 window.__freeReset=n=>{const k=FK(n);delete MEM[k];try{localStorage.removeItem(k)}catch(e){}};
-/* la moitié de la plus grosse dénomination débloquée */
-const halfDen=()=>{if(window.__refreshDenUnlocks)window.__refreshDenUnlocks();const d=[...document.querySelectorAll('.bp [data-d]')].filter(b=>!b.disabled).map(b=>+b.dataset.d);const h=(d.length?Math.max(...d):0.05)/2;return d.filter(x=>x<=h+1e-9).pop()||0.01};
+/* le tiers de la plus grosse dénomination débloquée */
+const halfDen=()=>{if(window.__refreshDenUnlocks)window.__refreshDenUnlocks();const d=[...document.querySelectorAll('.bp [data-d]')].filter(b=>!b.disabled).map(b=>+b.dataset.d);const h=(d.length?Math.max(...d):0.05)/3;return d.filter(x=>x<=h+1e-9).pop()||0.01};
 const setDen=h=>{const m=$('bmax');if(m)m.click();const b=[...document.querySelectorAll('.bp [data-d]')].filter(x=>!x.disabled&&+x.dataset.d<=h+1e-9).pop();if(b)b.click()};
 const playing=()=>busy||(typeof bjActive!=='undefined'&&bjActive);
 function freeBJ(){const f=F();if(f.bj)return;if(playing())return toast('Attends la fin du tour.');
@@ -1807,41 +1807,56 @@ skin();})();</script>
 (()=>{
 /* [écran, cible, titre, texte] */
 const P=[
-['slots','.bp [data-d]','💶 Les dénominations','C’est la valeur d’un crédit. Touche un jeton pour la choisir. Les 🔒 se débloquent quand ta fortune monte.'],
-['slots','#bpl','➕ Les crédits','Avec − et +, tu choisis combien de crédits tu joues.'],
-['slots','#bpt','🧮 Ta mise totale','Dénomination × crédits. Exemple : 0,02 € × 50 = 1 €.'],
-['slots','#spinSlots','🎰 Lancer','Appuie ici pour faire tourner. Les symboles alignés paient.'],
-['slots','#buyBox','🎁 Les bonus','Tu peux acheter un bonus ici. Il est verrouillé tant que tu n’as pas fait 50 spins sans bonus.'],
-['roulette','#outBets','🎡 Miser à la roulette','Prends un jeton, puis pose-le sur un numéro, une couleur ou une de ces cases.'],
-['roulette','#spinWheel','🎡 Lancer la bille','Une fois ta mise posée, lance la roulette ici.'],
-['blackjack','#bjStart','🃏 Blackjack','Mise, puis distribue. Approche 21 sans dépasser et bats le croupier.'],
-['slots','#trocbtn','🎄 Cadeaux & troc','Tes cadeaux offerts sont ici. Tous les 10 spins, tu gagnes aussi un objet à échanger.']];
+['slots','.bp .row:first-child','💶 Les dénominations','Voici les dénominations. C’est la valeur d’un crédit : touche un jeton pour la choisir.'],
+['slots','.bp [data-d]:disabled','🔒 Les cadenas','Les jetons avec un cadenas se débloquent quand ta fortune monte.'],
+['slots','#bm,#bpl','➖➕ Les crédits','Avec le bouton moins et le bouton plus, tu choisis combien de crédits tu joues.'],
+['slots','#bmax','⬆️ Bet max','Ce bouton met la mise la plus grosse que tu as débloquée.'],
+['slots','#bpt','🧮 Ta mise','Ici tu vois ta mise totale : la dénomination multipliée par les crédits.'],
+['slots','#spinSlots','🎰 Lancer','Appuie ici pour faire tourner les rouleaux.'],
+['slots','#buyBox','🎁 Les bonus','Ici tu peux acheter un bonus, après cinquante spins sans bonus.'],
+['roulette','#outBets','🎡 Miser','À la roulette, prends un jeton et pose-le sur le tapis, par exemple sur une de ces cases.'],
+['roulette','#spinWheel','🎡 La bille','Ensuite, appuie ici pour lancer la roulette.'],
+['blackjack','#bjStart','🃏 Blackjack','Au blackjack, choisis ta mise puis appuie ici pour distribuer. Approche de vingt et un sans dépasser.'],
+['slots','#trocbtn','🎄 Cadeaux','Et ici, tu trouves tes cadeaux et le troc.']];
 const st=document.createElement('style');
 st.textContent='#tuto{position:fixed;inset:0;z-index:100000;font-family:Arial}#tuto[hidden]{display:none}#tuto .ring{position:fixed;border:3px solid #ffe14d;border-radius:12px;box-shadow:0 0 0 9999px #0009,0 0 18px #ffe14d;pointer-events:none}#tuto .fl{position:fixed;width:48px;margin-left:-24px;text-align:center;font-size:46px;line-height:46px;color:#ffe14d;text-shadow:0 2px 6px #000;pointer-events:none;animation:tfl .7s ease-in-out infinite alternate}@keyframes tfl{to{transform:translateY(8px)}}#tuto .box{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,420px);box-sizing:border-box;padding:12px;border:2px solid #d8b15d;border-radius:14px;background:#1b1424;color:#f5e6c4;text-align:center}#tuto h3{margin:0 0 6px;color:#ffe4a0}#tuto p{margin:0 0 8px;font-size:15px;line-height:1.4}#tuto button{margin:3px}';
 document.head.appendChild(st);
 const o=document.createElement('div');o.id='tuto';o.hidden=true;
-o.innerHTML='<div class="ring"></div><div class="fl"></div><div class="box" role="dialog"><h3></h3><p></p><button class="goldbtn" data-a="p">◀</button><button class="goldbtn" data-a="s"></button><button class="goldbtn" data-a="n"></button><button class="goldbtn" data-a="x">PASSER</button></div>';
+o.innerHTML='<div class="marks"></div><div class="box" role="dialog"><h3></h3><p></p><button class="goldbtn" data-a="p">◀</button><button class="goldbtn" data-a="s"></button><button class="goldbtn" data-a="n"></button><button class="goldbtn" data-a="x">PASSER</button></div>';
 document.body.appendChild(o);
 const g=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const key=()=>'xtuto:'+String((g('rp:cloud')||{}).name||g('rp:last')||'invite').toLowerCase();
-const seen={},q=x=>o.querySelector(x),ring=q('.ring'),fl=q('.fl'),box=q('.box');
-let i=0,el=null,timer=0,pause=false,raf=0;
-const arm=()=>{clearTimeout(timer);q('[data-a=s]').textContent=pause?'▶ AUTO':'⏸ PAUSE';if(!pause&&i<P.length-1)timer=setTimeout(()=>{i++;draw()},6000)};
+const seen={},q=x=>o.querySelector(x),marks=q('.marks'),box=q('.box');
+let i=0,els=[],timer=0,pause=false,raf=0,started=false;
+const tts=window.speechSynthesis;
+/* voix de femme en français, selon celles installées sur l’appareil */
+const voix=()=>{const v=tts.getVoices().filter(x=>/^fr/i.test(x.lang));return v.find(x=>/am[ée]lie|audrey|marie|aurelie|aurélie|julie|hortense|denise|c[ée]line|l[ée]a|virginie|female|femme|google fran/i.test(x.name))||v.find(x=>!/thomas|nicolas|daniel|paul|henri|jacques|male/i.test(x.name))||v[0]};
+const stop=()=>{clearTimeout(timer);if(tts)tts.cancel()};
+const next=()=>{clearTimeout(timer);if(!pause&&!o.hidden&&i<P.length-1)timer=setTimeout(()=>{i++;draw()},900)};
+const arm=()=>{stop();q('[data-a=s]').textContent=!started?'🔊 DÉMARRER':pause?'▶ AUTO':'⏸ PAUSE';if(!started||pause)return;
+ if(!tts){timer=setTimeout(next,6000);return}
+ const u=new SpeechSynthesisUtterance(P[i][3]),v=voix(),n=i;u.lang='fr-FR';if(v)u.voice=v;u.pitch=1.15;u.rate=.98;
+ u.onend=u.onerror=()=>{if(n===i&&!tts.speaking)next()};tts.speak(u)};
 const draw=()=>{const [sc,sel,t,txt]=P[i];if(!busy&&!(typeof bjActive!=='undefined'&&bjActive))showScreen(sc);
- el=document.querySelector(sel);if(el&&sel==='.bp [data-d]')el=el.parentElement;if(el&&(sel==='#bpl'||sel==='#bpt'))el=el.closest('.row');
+ els=[...document.querySelectorAll(sel)];if(sel==='#bpt')els=els.map(x=>x.closest('.lcd'));if(sel.includes(':disabled'))els=els.slice(0,3);
+ marks.innerHTML=els.map(()=>'<div class="ring"></div><div class="fl"></div>').join('')||'<div class="ring" style="inset:0;box-shadow:0 0 0 9999px #0009;border:0"></div>';
  q('h3').textContent=t;q('p').textContent=txt;q('[data-a=p]').disabled=!i;q('[data-a=n]').textContent=i<P.length-1?'SUIVANT ▶':'JOUER !';
- if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),60);arm()};
+ if(els[0])setTimeout(()=>els[0].scrollIntoView({behavior:'smooth',block:'center'}),60);arm()};
 /* la flèche et le cadre suivent la cible pendant que la page descend */
-const follow=()=>{if(o.hidden)return;const r=el&&el.getBoundingClientRect(),ok=r&&r.width>0;ring.hidden=fl.hidden=!ok;
- if(ok){Object.assign(ring.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
-  const up=r.top<70;fl.textContent=up?'▲':'▼';fl.style.left=r.left+r.width/2+'px';fl.style.top=(up?r.bottom+12:r.top-62)+'px';
-  const low=r.top+r.height/2>innerHeight*.55;box.style.top=low?'10px':'auto';box.style.bottom=low?'auto':'10px'}
+const follow=()=>{if(o.hidden)return;const R=els.map(x=>x.getBoundingClientRect()),m=marks.children;
+ R.forEach((r,k)=>{const ring=m[2*k],fl=m[2*k+1];if(!fl)return;ring.hidden=fl.hidden=!r.width;
+  /* un seul voile sombre, pour que plusieurs cibles restent visibles */
+  ring.style.boxShadow=R.length>1?'0 0 18px 4px #ffe14d':'';
+  Object.assign(ring.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+  const up=r.top<70;fl.textContent=up?'▲':'▼';fl.style.left=r.left+r.width/2+'px';fl.style.top=(up?r.bottom+12:r.top-62)+'px'});
+ if(R[0]){const low=R[0].top+R[0].height/2>innerHeight*.55;box.style.top=low?'10px':'auto';box.style.bottom=low?'auto':'10px'}
  raf=requestAnimationFrame(follow)};
-const open=()=>{const m=document.getElementById('rpMenu');if(m)m.hidden=true;const t=document.getElementById('trocp');if(t)t.hidden=true;i=0;pause=false;o.hidden=false;draw();cancelAnimationFrame(raf);follow()};
-const close=()=>{o.hidden=true;clearTimeout(timer);cancelAnimationFrame(raf);const k=key();seen[k]=1;try{localStorage.setItem(k,'1')}catch(e){}if(!busy)showScreen('slots');scrollTo({top:0,behavior:'smooth'})};
+const open=()=>{const m=document.getElementById('rpMenu');if(m)m.hidden=true;const t=document.getElementById('trocp');if(t)t.hidden=true;i=0;pause=false;started=false;o.hidden=false;draw();cancelAnimationFrame(raf);follow()};
+const close=()=>{o.hidden=true;stop();cancelAnimationFrame(raf);const k=key();seen[k]=1;try{localStorage.setItem(k,'1')}catch(e){}if(!busy)showScreen('slots');scrollTo({top:0,behavior:'smooth'})};
 o.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='x'||(a==='n'&&i===P.length-1))return close();
- if(a==='s'){pause=!pause;return arm()}
+ if(a==='s'){if(!started)started=true;else pause=!pause;return arm()}
+ started=true;
  i+=a==='n'?1:-1;draw()};
 /* s’ouvre une fois par compte, dès que le menu est fermé */
 setInterval(()=>{const m=document.getElementById('rpMenu');if(o.hidden&&(!m||m.hidden)&&!seen[key()]&&!g(key()))open()},600);
