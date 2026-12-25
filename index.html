@@ -1768,9 +1768,9 @@ const playing=()=>busy||(typeof bjActive!=='undefined'&&bjActive);
 function freeBJ(){const f=F();if(f.bj)return;if(playing())return toast('Attends la fin du tour.');
  P.hidden=true;showScreen('blackjack');const b=document.querySelector('#bjBoxes [data-n="1"]');if(b)b.click();
  const set=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
- document.querySelectorAll('#sideBox input').forEach(i=>set(i,0));set($('bjBet'),100);
- balance+=100;$('bjStart').click();
- if(typeof bjActive!=='undefined'&&bjActive){f.bj=1;keepF();toast('🎁 Main offerte : 100 €')}else{balance-=100;updateBalance();toast('Réessaie dans un instant.')}}
+ document.querySelectorAll('#sideBox input').forEach(i=>set(i,0));set($('bjBet'),25);
+ balance+=25;$('bjStart').click();
+ if(typeof bjActive!=='undefined'&&bjActive){f.bj=1;keepF();toast('🎁 Main offerte : 25 €')}else{balance-=25;updateBalance();toast('Réessaie dans un instant.')}}
 function freeRL(){const f=F();if(f.rl)return;if(playing())return toast('Attends la fin du tour.');
  P.hidden=true;showScreen('roulette');const bets=window.rouletteBets||[],t=Math.round(bets.reduce((a,x)=>a+x.stake,0)*100)/100;
  if(t!==100){
@@ -1781,13 +1781,13 @@ function freeRL(){const f=F();if(f.rl)return;if(playing())return toast('Attends 
 
 function draw(){const f=F(),h2=halfDen();let h='<b>🎄 CADEAUX DU COMPTE</b><br>';
  if(f.used>=2)h+='Tes 2 bonus machine sont utilisés.';
- else h+='Il te reste '+(2-f.used)+' bonus machine (dénomination '+h2.toLocaleString('fr-FR')+' €, mise '+fmt(h2*200)+')<br>'+MACH.map((M,m)=>BUY[M.kind].map((o,k)=>'<button class="goldbtn" data-f="'+m+'-'+k+'">'+M.n+' : '+o.l+'</button>').join('')).join('');
- h+='<br><button class="goldbtn" data-g="bj"'+(f.bj?' disabled':'')+'>🃏 Main offerte 100 €'+(f.bj?' ✓':'')+'</button><button class="goldbtn" data-g="rl"'+(f.rl?' disabled':'')+'>🎡 Roulette offerte 100 €'+(f.rl?' ✓':'')+'</button>';
+ else h+='Il te reste '+(2-f.used)+' bonus machine (dénomination '+h2.toLocaleString('fr-FR')+' €, mise '+fmt(h2*150)+')<br>'+MACH.map((M,m)=>BUY[M.kind].map((o,k)=>'<button class="goldbtn" data-f="'+m+'-'+k+'">'+M.n+' : '+o.l+'</button>').join('')).join('');
+ h+='<br><button class="goldbtn" data-g="bj"'+(f.bj?' disabled':'')+'>🃏 Main offerte 25 €'+(f.bj?' ✓':'')+'</button><button class="goldbtn" data-g="rl"'+(f.rl?' disabled':'')+'>🎡 Roulette offerte 100 €'+(f.rl?' ✓':'')+'</button>';
  h+='<hr><b>🔁 TROC</b> • chance '+luck()+' %<br><small>1) Tous les 10 spins à la machine, tu trouves un objet.<br>2) Avec 3 objets pareils, le bouton « 3 → 1 » les échange contre 1 objet plus rare.<br>3) Ton objet le plus rare donne ta chance : 🍀 2 %, 🧲 4 %, 🐾 7 %, 🌟 10 % de toucher +50 % sur un gain.<br>Attention : si tu échanges ton seul type d’objet, tu gardes le plus rare. Les objets trouvés débloquent les skins.</small><br>'+IT.map((x,i)=>x[0]+' '+x[1]+' × '+S.inv[i]+(i<3?' <button class="goldbtn" data-t="'+i+'"'+(S.inv[i]<3?' disabled':'')+'>3 → 1 '+IT[i+1][0]+'</button>':'')).join('<br>');
  h+='<hr><b>🎨 SKINS</b><br>'+SK.map(([id,n,need])=>'<button class="goldbtn" data-s="'+id+'"'+(S.got<need?' disabled':'')+'>'+n+(S.got<need?' 🔒 '+S.got+'/'+need+' objets':S.skin===id?' ✓':'')+'</button>').join('');
  P.innerHTML=h+'<br><button class="goldbtn" data-x="1">FERMER</button>'}
 async function free(m,k){const f=F();if(playing()||f.used>=2)return toast('Attends la fin du tour.');
-  showScreen('slots');loadMachine(m);const h=halfDen(),t=h*200;setDen(h);const M=MACH[m],o=BUY[M.kind][k],nl=+$('lineSel').value||1;P.hidden=true;f.used++;keepF();busy=true;$('spinSlots').disabled=true;
+  showScreen('slots');loadMachine(m);const h=halfDen(),t=h*150;setDen(h);const M=MACH[m],o=BUY[M.kind][k],nl=+$('lineSel').value||1;P.hidden=true;f.used++;keepF();busy=true;$('spinSlots').disabled=true;
   try{if(M.kind==='loup'){const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await playHuff(M,g,t)}else if(M.kind==='fish')await playBass(M,o.n,t/nl,nl,t);else await playBonus(M,t)}
   catch(e){console.error(e);f.used--;keepF();toast('Erreur, ton bonus t’est rendu.')}
   busy=false;$('spinSlots').disabled=false}
