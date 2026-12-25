@@ -1781,13 +1781,13 @@ function freeRL(){const f=F();if(f.rl)return;if(playing())return toast('Attends 
 
 function draw(){const f=F(),h2=halfDen();let h='<b>🎄 CADEAUX DU COMPTE</b><br>';
  if(f.used>=2)h+='Tes 2 bonus machine sont utilisés.';
- else h+='Il te reste '+(2-f.used)+' bonus machine (dénomination '+h2.toLocaleString('fr-FR')+' €, mise '+fmt(h2*1000)+')<br>'+MACH.map((M,m)=>BUY[M.kind].map((o,k)=>'<button class="goldbtn" data-f="'+m+'-'+k+'">'+M.n+' : '+o.l+'</button>').join('')).join('');
+ else h+='Il te reste '+(2-f.used)+' bonus machine (dénomination '+h2.toLocaleString('fr-FR')+' €, mise '+fmt(h2*200)+')<br>'+MACH.map((M,m)=>BUY[M.kind].map((o,k)=>'<button class="goldbtn" data-f="'+m+'-'+k+'">'+M.n+' : '+o.l+'</button>').join('')).join('');
  h+='<br><button class="goldbtn" data-g="bj"'+(f.bj?' disabled':'')+'>🃏 Main offerte 100 €'+(f.bj?' ✓':'')+'</button><button class="goldbtn" data-g="rl"'+(f.rl?' disabled':'')+'>🎡 Roulette offerte 100 €'+(f.rl?' ✓':'')+'</button>';
  h+='<hr><b>🔁 TROC</b> • chance '+luck()+' %<br><small>1) Tous les 10 spins à la machine, tu trouves un objet.<br>2) Avec 3 objets pareils, le bouton « 3 → 1 » les échange contre 1 objet plus rare.<br>3) Ton objet le plus rare donne ta chance : 🍀 2 %, 🧲 4 %, 🐾 7 %, 🌟 10 % de toucher +50 % sur un gain.<br>Attention : si tu échanges ton seul type d’objet, tu gardes le plus rare. Les objets trouvés débloquent les skins.</small><br>'+IT.map((x,i)=>x[0]+' '+x[1]+' × '+S.inv[i]+(i<3?' <button class="goldbtn" data-t="'+i+'"'+(S.inv[i]<3?' disabled':'')+'>3 → 1 '+IT[i+1][0]+'</button>':'')).join('<br>');
  h+='<hr><b>🎨 SKINS</b><br>'+SK.map(([id,n,need])=>'<button class="goldbtn" data-s="'+id+'"'+(S.got<need?' disabled':'')+'>'+n+(S.got<need?' 🔒 '+S.got+'/'+need+' objets':S.skin===id?' ✓':'')+'</button>').join('');
  P.innerHTML=h+'<br><button class="goldbtn" data-x="1">FERMER</button>'}
 async function free(m,k){const f=F();if(playing()||f.used>=2)return toast('Attends la fin du tour.');
-  showScreen('slots');loadMachine(m);const h=halfDen(),t=h*1000;setDen(h);const M=MACH[m],o=BUY[M.kind][k],nl=+$('lineSel').value||1;P.hidden=true;f.used++;keepF();busy=true;$('spinSlots').disabled=true;
+  showScreen('slots');loadMachine(m);const h=halfDen(),t=h*200;setDen(h);const M=MACH[m],o=BUY[M.kind][k],nl=+$('lineSel').value||1;P.hidden=true;f.used++;keepF();busy=true;$('spinSlots').disabled=true;
   try{if(M.kind==='loup'){const g=forceGrid(M,o.type,o.t);await spinAnim(M,g,true);await playHuff(M,g,t)}else if(M.kind==='fish')await playBass(M,o.n,t/nl,nl,t);else await playBonus(M,t)}
   catch(e){console.error(e);f.used--;keepF();toast('Erreur, ton bonus t’est rendu.')}
   busy=false;$('spinSlots').disabled=false}
@@ -1805,31 +1805,46 @@ skin();})();</script>
 
 <script id="rp-tuto">
 (()=>{
-const PAGES=[
-['🎰 Bienvenue','Tout l’argent est fictif. Tu commences avec 100 €. En haut : accueil, machine à sous, roulette et blackjack.'],
-['💶 La mise','Choisis la DÉNOMINATION (valeur d’un crédit) puis le BET (nombre de crédits). Mise totale = dénomination × crédits. Les grosses dénominations se débloquent quand ta fortune monte.'],
-['🐟 Les machines','Appuie pour faire tourner. Les symboles alignés paient, et les symboles bonus lancent la roue ou les tours gratuits. Le détail des gains est dans les règles de chaque machine.'],
-['🎡 Roulette','Prends un jeton dans ton tas, pose-le sur le tapis (numéro ou couleur), puis lance la roulette.'],
-['🃏 Blackjack','Approche-toi de 21 plus que le croupier sans dépasser. CARTE pour tirer, sinon tu restes. Un blackjack paie 3 pour 2.'],
-['🎁 Cadeaux','Bouton « CADEAUX & TROC » : 2 bonus machine, 1 main à 100 € et 1 tour de roulette à 100 € offerts.'],
-['🔁 Le troc','Tous les 10 spins, tu gagnes un objet. 3 pareils = 1 plus rare. Plus ton objet est rare, plus tu as de chances de toucher +50 % sur un gain (2 %, 4 %, 7 % ou 10 %).'],
-['🏦 La banque','Sous 5 €, la banque peut te prêter 100 € (10 prêts maximum, à rembourser).']];
+/* [écran, cible, titre, texte] */
+const P=[
+['slots','.bp [data-d]','💶 Les dénominations','C’est la valeur d’un crédit. Touche un jeton pour la choisir. Les 🔒 se débloquent quand ta fortune monte.'],
+['slots','#bpl','➕ Les crédits','Avec − et +, tu choisis combien de crédits tu joues.'],
+['slots','#bpt','🧮 Ta mise totale','Dénomination × crédits. Exemple : 0,02 € × 50 = 1 €.'],
+['slots','#spinSlots','🎰 Lancer','Appuie ici pour faire tourner. Les symboles alignés paient.'],
+['slots','#buyBox','🎁 Les bonus','Tu peux acheter un bonus ici. Il est verrouillé tant que tu n’as pas fait 50 spins sans bonus.'],
+['roulette','#outBets','🎡 Miser à la roulette','Prends un jeton, puis pose-le sur un numéro, une couleur ou une de ces cases.'],
+['roulette','#spinWheel','🎡 Lancer la bille','Une fois ta mise posée, lance la roulette ici.'],
+['blackjack','#bjStart','🃏 Blackjack','Mise, puis distribue. Approche 21 sans dépasser et bats le croupier.'],
+['slots','#trocbtn','🎄 Cadeaux & troc','Tes cadeaux offerts sont ici. Tous les 10 spins, tu gagnes aussi un objet à échanger.']];
 const st=document.createElement('style');
-st.textContent='#tuto{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:#000c;font-family:Arial}#tuto[hidden]{display:none}#tuto>div{width:min(92vw,380px);max-height:85vh;overflow:auto;text-align:center;padding:22px;border:2px solid #d8b15d;border-radius:14px;background:#1b1424;color:#f5e6c4}#tuto h3{color:#ffe4a0;margin:0 0 10px}#tuto p{line-height:1.5;font-size:15px}#tuto button{margin:5px}';
+st.textContent='#tuto{position:fixed;inset:0;z-index:100000;font-family:Arial}#tuto[hidden]{display:none}#tuto .ring{position:fixed;border:3px solid #ffe14d;border-radius:12px;box-shadow:0 0 0 9999px #0009,0 0 18px #ffe14d;pointer-events:none}#tuto .fl{position:fixed;width:48px;margin-left:-24px;text-align:center;font-size:46px;line-height:46px;color:#ffe14d;text-shadow:0 2px 6px #000;pointer-events:none;animation:tfl .7s ease-in-out infinite alternate}@keyframes tfl{to{transform:translateY(8px)}}#tuto .box{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,420px);box-sizing:border-box;padding:12px;border:2px solid #d8b15d;border-radius:14px;background:#1b1424;color:#f5e6c4;text-align:center}#tuto h3{margin:0 0 6px;color:#ffe4a0}#tuto p{margin:0 0 8px;font-size:15px;line-height:1.4}#tuto button{margin:3px}';
 document.head.appendChild(st);
 const o=document.createElement('div');o.id='tuto';o.hidden=true;
-o.innerHTML='<div role="dialog" aria-modal="true"><h3></h3><p></p><small></small><br><button class="goldbtn" data-a="p">◀ RETOUR</button><button class="goldbtn" data-a="n"></button><br><button class="goldbtn" data-a="x">PASSER LE TUTO</button></div>';
+o.innerHTML='<div class="ring"></div><div class="fl"></div><div class="box" role="dialog"><h3></h3><p></p><button class="goldbtn" data-a="p">◀</button><button class="goldbtn" data-a="s"></button><button class="goldbtn" data-a="n"></button><button class="goldbtn" data-a="x">PASSER</button></div>';
 document.body.appendChild(o);
 const g=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const key=()=>'xtuto:'+String((g('rp:cloud')||{}).name||g('rp:last')||'invite').toLowerCase();
-let i=0;const seen={},q=x=>o.querySelector(x);
-const draw=()=>{q('h3').textContent=PAGES[i][0];q('p').textContent=PAGES[i][1];q('small').textContent=(i+1)+' / '+PAGES.length;q('[data-a=p]').disabled=!i;q('[data-a=n]').textContent=i<PAGES.length-1?'SUIVANT ▶':'JOUER !'};
-const open=()=>{i=0;draw();o.hidden=false};
-const close=()=>{o.hidden=true;const k=key();seen[k]=1;try{localStorage.setItem(k,'1')}catch(e){}};
-o.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const d=a.dataset.a;if(d==='x'||(d==='n'&&i===PAGES.length-1))return close();i+=d==='n'?1:-1;draw()};
+const seen={},q=x=>o.querySelector(x),ring=q('.ring'),fl=q('.fl'),box=q('.box');
+let i=0,el=null,timer=0,pause=false,raf=0;
+const arm=()=>{clearTimeout(timer);q('[data-a=s]').textContent=pause?'▶ AUTO':'⏸ PAUSE';if(!pause&&i<P.length-1)timer=setTimeout(()=>{i++;draw()},6000)};
+const draw=()=>{const [sc,sel,t,txt]=P[i];if(!busy&&!(typeof bjActive!=='undefined'&&bjActive))showScreen(sc);
+ el=document.querySelector(sel);if(el&&sel==='.bp [data-d]')el=el.parentElement;if(el&&(sel==='#bpl'||sel==='#bpt'))el=el.closest('.row');
+ q('h3').textContent=t;q('p').textContent=txt;q('[data-a=p]').disabled=!i;q('[data-a=n]').textContent=i<P.length-1?'SUIVANT ▶':'JOUER !';
+ if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),60);arm()};
+/* la flèche et le cadre suivent la cible pendant que la page descend */
+const follow=()=>{if(o.hidden)return;const r=el&&el.getBoundingClientRect(),ok=r&&r.width>0;ring.hidden=fl.hidden=!ok;
+ if(ok){Object.assign(ring.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+  const up=r.top<70;fl.textContent=up?'▲':'▼';fl.style.left=r.left+r.width/2+'px';fl.style.top=(up?r.bottom+12:r.top-62)+'px';
+  const low=r.top+r.height/2>innerHeight*.55;box.style.top=low?'10px':'auto';box.style.bottom=low?'auto':'10px'}
+ raf=requestAnimationFrame(follow)};
+const open=()=>{const m=document.getElementById('rpMenu');if(m)m.hidden=true;const t=document.getElementById('trocp');if(t)t.hidden=true;i=0;pause=false;o.hidden=false;draw();cancelAnimationFrame(raf);follow()};
+const close=()=>{o.hidden=true;clearTimeout(timer);cancelAnimationFrame(raf);const k=key();seen[k]=1;try{localStorage.setItem(k,'1')}catch(e){}if(!busy)showScreen('slots');scrollTo({top:0,behavior:'smooth'})};
+o.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='x'||(a==='n'&&i===P.length-1))return close();
+ if(a==='s'){pause=!pause;return arm()}
+ i+=a==='n'?1:-1;draw()};
 /* s’ouvre une fois par compte, dès que le menu est fermé */
 setInterval(()=>{const m=document.getElementById('rpMenu');if(o.hidden&&(!m||m.hidden)&&!seen[key()]&&!g(key()))open()},600);
-/* pour le revoir : menu principal */
 const set=document.getElementById('rpSet');if(set){const b=document.createElement('button');b.className='goldbtn';b.textContent='❔ REVOIR LE TUTO';b.onclick=open;set.before(b)}
 const rs=window.__freeReset;window.__freeReset=n=>{if(rs)rs(n);const k=n?'xtuto:'+String(n).toLowerCase():key();delete seen[k];try{localStorage.removeItem(k)}catch(e){}};
 })();
